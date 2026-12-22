@@ -1,5 +1,7 @@
 # Matemática e Estatística Aplicada para Data Science, Machine Learning e IA
 
+[![testes](https://github.com/GabrielRicardo1/applied-math-statistics/actions/workflows/testes.yml/badge.svg)](https://github.com/GabrielRicardo1/applied-math-statistics/actions/workflows/testes.yml)
+
 Exercícios, anotações e projetos do curso de mesmo nome, um dos seis da Formação Cientista de Dados 4.0 da Data Science Academy. Tudo em Python, com NumPy fazendo as contas que as bibliotecas de machine learning escondem.
 
 Nos projetos, sigo o roteiro das aulas e depois vou além: confiro cada implementação contra o scikit-learn, testo o código e aplico a técnica em dados reais. Quando o material do curso tem um erro, ele fica documentado no notebook junto com a correção.
@@ -54,3 +56,9 @@ pip install -r requirements.txt
 python -m pytest projetos        # testes dos projetos
 jupyter lab
 ```
+
+Os 67 testes rodam no GitHub Actions a cada push.
+
+## Licença
+
+Código sob a licença MIT. Os dados de terceiros seguem as licenças das fontes citadas.
