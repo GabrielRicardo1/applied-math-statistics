@@ -1,11 +1,11 @@
-# Produto de matrizes: (m x n) @ (n x p) = (m x p)
-# Cada elemento c_ij é o produto escalar da linha i de A com a coluna j de B.
+# Matrix product: (m x n) @ (n x p) = (m x p)
+# Each element c_ij is the dot product of row i of A with column j of B.
 import numpy as np
 
 
-def multiplicar(A, B):
+def multiply(A, B):
     if len(A[0]) != len(B):
-        raise ValueError(f"colunas de A ({len(A[0])}) diferente de linhas de B ({len(B)})")
+        raise ValueError(f"columns of A ({len(A[0])}) differ from rows of B ({len(B)})")
     C = [[0] * len(B[0]) for _ in range(len(A))]
     for i in range(len(A)):
         for j in range(len(B[0])):
@@ -14,9 +14,9 @@ def multiplicar(A, B):
     return C
 
 
-def multiplicar_zip(A, B):
-    # zip(*B) percorre B por colunas
-    return [[sum(a * b for a, b in zip(linha, coluna)) for coluna in zip(*B)] for linha in A]
+def multiply_zip(A, B):
+    # zip(*B) walks through B column by column
+    return [[sum(a * b for a, b in zip(row, column)) for column in zip(*B)] for row in A]
 
 
 A = [[1, 2, 3],
@@ -25,14 +25,14 @@ B = [[7, 8],
      [9, 10],
      [11, 12]]           # 3 x 2
 
-print(multiplicar(A, B))
-print(multiplicar_zip(A, B))
+print(multiply(A, B))
+print(multiply_zip(A, B))
 print(np.array(A) @ np.array(B))
 
-# A ordem importa: B @ A existe (3 x 3) mas é outra matriz
+# Order matters: B @ A exists (3 x 3) but it is a different matrix
 print(np.array(B) @ np.array(A))
 
 try:
-    multiplicar(A, A)
-except ValueError as erro:
-    print("Erro:", erro)
+    multiply(A, A)
+except ValueError as error:
+    print("Error:", error)

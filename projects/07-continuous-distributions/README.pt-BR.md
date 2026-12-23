@@ -1,5 +1,7 @@
 # Distribuições contínuas
 
+[English](README.md) · **Português**
+
 Como tirar de uma densidade contínua a resposta a perguntas de negócio, e até onde a normal descreve o retorno diário do Ibovespa?
 
 Numa variável contínua, a probabilidade está na área sob a densidade. A parte 1 usa essa ideia em peças fora de medida, incidentes de TI e a garantia de uma lâmpada; a parte 2 aplica a mesma régua ao Ibovespa, para ver onde a normal descreve bem o risco e onde falha.
@@ -19,7 +21,7 @@ Acrescentei a pergunta inversa, que é a que a empresa precisa responder: para n
 
 Com 3.203 pregões de 2014 a novembro de 2026, o retorno diário tem desvio de 1,50% (23,8% ao ano), assimetria de -1,10 e excesso de curtose de 16,3. A normal erra para os dois lados: há dias calmos demais (77% dentro de 1 desvio, contra 68%) e extremos demais:
 
-![Caudas do Ibovespa](figuras/caudas-ibovespa.png)
+![Caudas do Ibovespa](figures/ibovespa-tails.png)
 
 | | além de 3 desvios | além de 4 | além de 5 |
 |---|---|---|---|
@@ -30,18 +32,18 @@ Para o pior dia em mil, a normal prevê uma queda (em log) de 4,6%, a t de Stude
 
 A exponencial também não serve para o tempo entre dias fortes (alta ou queda de mais de 2%). Se não houvesse memória, a chance de outro dia forte logo no pregão seguinte seria 12,3%; observada, é 22,3%:
 
-![Esperas entre dias fortes](figuras/esperas-dias-fortes.png)
+![Esperas entre dias fortes](figures/large-move-waits.png)
 
 ## Arquivos
 
 | arquivo | conteúdo |
 |---|---|
-| [distribuicoes-continuas.ipynb](distribuicoes-continuas.ipynb) | os exemplos do curso e a cauda do Ibovespa |
-| [distribuicoes.py](distribuicoes.py) | Simpson, soma de Riemann, regra empírica contra a normal, quantis de cauda (histórico, normal e t) e esperas entre eventos |
-| [test_distribuicoes.py](test_distribuicoes.py) | testes (Simpson exato em cúbica, convergência de Riemann, regra empírica e quantis numa amostra normal) |
+| [continuous-distributions.ipynb](continuous-distributions.ipynb) | os exemplos do curso e a cauda do Ibovespa |
+| [distributions.py](distributions.py) | Simpson, soma de Riemann, regra empírica contra a normal, quantis de cauda (histórico, normal e t) e esperas entre eventos |
+| [test_distributions.py](test_distributions.py) | testes (Simpson exato em cúbica, convergência de Riemann, regra empírica e quantis numa amostra normal) |
 
-Os preços do Ibovespa vêm da pasta de dados do [projeto 6](../06-modelagem-estatistica/).
+Os preços do Ibovespa vêm da pasta de dados do [projeto 6](../06-statistical-modeling/).
 
-Para abrir o notebook, use o ambiente descrito no [README principal](../../README.md#como-rodar); `python -m pytest` nesta pasta roda os testes.
+Para abrir o notebook, use o ambiente descrito no [README principal](../../README.pt-BR.md#como-rodar); `python -m pytest` nesta pasta roda os testes.
 
 Projeto 7 do curso Matemática e Estatística Aplicada, da Data Science Academy.

@@ -1,42 +1,42 @@
-"""PCA a partir da matriz de covariância, com autovalores e autovetores do NumPy."""
+"""PCA from the covariance matrix, with NumPy eigenvalues and eigenvectors."""
 import numpy as np
 
 
 class PCA:
-    def __init__(self, n_componentes=None, padronizar=True):
-        self.n_componentes = n_componentes
-        self.padronizar = padronizar
+    def __init__(self, n_components=None, standardize=True):
+        self.n_components = n_components
+        self.standardize = standardize
 
     def fit(self, X):
         X = np.asarray(X, dtype=float)
-        self.media = X.mean(axis=0)
-        self.escala = X.std(axis=0, ddof=1) if self.padronizar else np.ones(X.shape[1])
-        Z = (X - self.media) / self.escala
+        self.mean = X.mean(axis=0)
+        self.scale = X.std(axis=0, ddof=1) if self.standardize else np.ones(X.shape[1])
+        Z = (X - self.mean) / self.scale
         cov = Z.T @ Z / (len(Z) - 1)
-        # eigh: para matriz simétrica, autovalores reais e autovetores ortonormais (em ordem crescente)
-        autovalores, autovetores = np.linalg.eigh(cov)
-        ordem = np.argsort(autovalores)[::-1]
-        autovalores = np.clip(autovalores[ordem], 0, None)   # os "zeros" saem como -1e-15
-        autovetores = autovetores[:, ordem]
-        # o sinal de um autovetor é arbitrário; fixo o maior componente de cada um como positivo
-        sinais = np.sign(autovetores[np.abs(autovetores).argmax(axis=0), range(autovetores.shape[1])])
-        autovetores = autovetores * sinais
-        k = self.n_componentes or X.shape[1]
-        self.covariancia = cov
-        self.autovalores = autovalores
-        self.variancia_explicada = autovalores / autovalores.sum()
-        self.componentes = autovetores[:, :k]
+        # eigh: for a symmetric matrix, real eigenvalues and orthonormal eigenvectors (in ascending order)
+        eigenvalues, eigenvectors = np.linalg.eigh(cov)
+        order = np.argsort(eigenvalues)[::-1]
+        eigenvalues = np.clip(eigenvalues[order], 0, None)   # the "zeros" come out as -1e-15
+        eigenvectors = eigenvectors[:, order]
+        # the sign of an eigenvector is arbitrary; I make the largest entry of each one positive
+        signs = np.sign(eigenvectors[np.abs(eigenvectors).argmax(axis=0), range(eigenvectors.shape[1])])
+        eigenvectors = eigenvectors * signs
+        k = self.n_components or X.shape[1]
+        self.covariance = cov
+        self.eigenvalues = eigenvalues
+        self.explained_variance = eigenvalues / eigenvalues.sum()
+        self.components = eigenvectors[:, :k]
         return self
 
     def transform(self, X):
-        return (np.asarray(X, dtype=float) - self.media) / self.escala @ self.componentes
+        return (np.asarray(X, dtype=float) - self.mean) / self.scale @ self.components
 
     def fit_transform(self, X):
         return self.fit(X).transform(X)
 
     def inverse_transform(self, scores):
-        return scores @ self.componentes.T * self.escala + self.media
+        return scores @ self.components.T * self.scale + self.mean
 
-    def n_para(self, fracao):
-        """Quantos componentes são necessários para explicar a fração pedida da variância."""
-        return int(np.searchsorted(np.cumsum(self.variancia_explicada), fracao - 1e-12) + 1)
+    def n_for(self, fraction):
+        """How many components are needed to explain the requested fraction of the variance."""
+        return int(np.searchsorted(np.cumsum(self.explained_variance), fraction - 1e-12) + 1)

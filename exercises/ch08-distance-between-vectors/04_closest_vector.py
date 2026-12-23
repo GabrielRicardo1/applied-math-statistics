@@ -1,15 +1,15 @@
-# Qual de dois vetores está mais perto de um vetor de referência
+# Which of two vectors is closer to a reference vector
 import numpy as np
 
 
-def mais_proximo(referencia, v1, v2):
-    d1 = np.linalg.norm(np.subtract(referencia, v1))
-    d2 = np.linalg.norm(np.subtract(referencia, v2))
-    print(f"distância até v1: {d1:.3f}")
-    print(f"distância até v2: {d2:.3f}")
+def closest(reference, v1, v2):
+    d1 = np.linalg.norm(np.subtract(reference, v1))
+    d2 = np.linalg.norm(np.subtract(reference, v2))
+    print(f"distance to v1: {d1:.3f}")
+    print(f"distance to v2: {d2:.3f}")
     if np.isclose(d1, d2):
-        return "empate"
+        return "tie"
     return "v1" if d1 < d2 else "v2"
 
 
-print(mais_proximo([1, 2, 3], [2, 3, 4], [10, 10, 10]))
+print(closest([1, 2, 3], [2, 3, 4], [10, 10, 10]))

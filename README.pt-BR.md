@@ -1,5 +1,7 @@
 # Matemática e Estatística Aplicada para Data Science, Machine Learning e IA
 
+[English](README.md) · **Português**
+
 [![testes](https://github.com/GabrielRicardo1/applied-math-statistics/actions/workflows/testes.yml/badge.svg)](https://github.com/GabrielRicardo1/applied-math-statistics/actions/workflows/testes.yml)
 
 Exercícios, anotações e projetos do curso de mesmo nome, um dos seis da Formação Cientista de Dados 4.0 da Data Science Academy. Tudo em Python. Os algoritmos principais estão escritos com NumPy (PyTorch no projeto 4) e conferidos contra o scikit-learn, o statsmodels e o próprio PyTorch.
@@ -10,28 +12,28 @@ Cada projeto segue o roteiro das aulas e tem testes automatizados (67 no total, 
 
 | # | Projeto | O que saiu dele | Matemática |
 |---|---|---|---|
-| 1 | [Recomendação de filmes](projetos/01-recomendacao-de-filmes) | Recomendação por similaridade de cosseno em 4.800 filmes do TMDB: 69% das recomendações dividem gênero com o filme de origem, contra 50% no sorteio. A distância euclidiana fica abaixo do sorteio, e o código original, com um erro de índice, em 62,8%. | vetores, norma, similaridade de cosseno |
-| 2 | [Rede neural do zero](projetos/02-rede-neural-do-zero) | Neurônio em NumPy com pesos iguais aos do scikit-learn, aplicado a 1.000 pedidos de crédito. Com o limiar tirado da matriz de custo do banco (1/6), o custo cai 30% em relação ao limiar de 0,5. | produto de matrizes, regra da cadeia, gradiente descendente |
-| 3 | [PCA com autovetores](projetos/03-pca-autovetores) | Na curva de juros prefixada do Tesouro, de 2007 a 2026, nível e inclinação explicam 96% da variação diária. No dataset do curso, que são linhagens de câncer de pulmão, o 1º componente ordena os dois tipos de câncer sem ver os rótulos. | covariância, autovalores e autovetores, SVD |
-| 4 | [Transformer para séries temporais](projetos/04-transformer-series-temporais) | Na volatilidade diária do BOVA11, um Transformer de 17 mil parâmetros empata com o modelo HAR de 4 coeficientes. Na série do curso, uma regressão linear de 51 coeficientes chega ao piso do ruído, e o Transformer de 275 mil parâmetros empata com repetir o último valor. | atenção, produto escalar, softmax, codificação posicional |
-| 5 | [Variáveis categóricas](projetos/05-variaveis-categoricas) | No crédito, uma coluna de puro sorteio com target encoding calculado antes da divisão leva a AUC de 0,77 para 0,89; com cross-fitting, o modelo ignora a coluna. No dataset do curso, a diferença entre one-hot e codificação ordinal é ruído. | codificação one-hot, ordinal e target encoding, qui-quadrado |
-| 6 | [Modelagem estatística](projetos/06-modelagem-estatistica) | Sensibilidade de 81 ações ao dólar com o Ibovespa constante: Suzano e Klabin sobem cerca de 1% e 0,8% para cada 1% de alta do dólar na semana. Na base de expectativa de vida, o erro-padrão agrupado por país sai de 2,4 a 3,1 vezes maior que o comum. | regressão linear, VIF, erro-padrão agrupado, efeitos fixos |
-| 7 | [Distribuições contínuas](projetos/07-distribuicoes-continuas) | No Ibovespa, de 2014 a 2026, a normal prevê 8,6 dias além de 3 desvios e foram 33; a t de Student acompanha bem melhor a cauda. Nos exemplos do curso, a chance de pelo menos um incidente na próxima hora é 95% (o material calculou a de nenhum, 4,98%). | densidade, integral, uniforme, exponencial, normal, t de Student |
-| 8 | [Testes de suposições](projetos/08-testes-de-suposicoes) | No beta de 81 ações, o erro-padrão comum sai com metade do tamanho do robusto (HC3). No dataset do curso, os testes refeitos numa ordem com significado rejeitam linearidade, independência e variância constante; o material os aplicou em dados embaralhados. | VIF, rainbow, Durbin-Watson, Breusch-Pagan, erro-padrão robusto |
-| 9 | [Regressão não paramétrica](projetos/09-regressao-nao-parametrica) | LOWESS escrito à mão, igual ao do statsmodels. No BOVA11, a volatilidade esperada para o dia seguinte é 13,2% depois de um dia parado, 17,8% depois de uma alta de 3% e 19,5% depois de uma queda de 3%, um V torto que uma reta não capta. | LOWESS, validação cruzada, Kolmogorov-Smirnov, Lilliefors |
-| 10 | [Teste A/B](projetos/10-teste-ab) | Com 286 mil usuários, o intervalo de 95% da diferença de conversão vai de -0,09 a +0,38 p.p., e o teste só detectava com 80% de chance efeitos a partir de 0,34 p.p. Em 4.000 testes A/A simulados, olhar o resultado todo dia leva o falso positivo de 5,5% para 27%. | teste de duas proporções, intervalo de confiança, poder, testes sequenciais |
+| 1 | [Recomendação de filmes](projects/01-movie-recommendation) | Recomendação por similaridade de cosseno em 4.800 filmes do TMDB: 69% das recomendações dividem gênero com o filme de origem, contra 50% no sorteio. A distância euclidiana fica abaixo do sorteio, e o código original, com um erro de índice, em 62,8%. | vetores, norma, similaridade de cosseno |
+| 2 | [Rede neural do zero](projects/02-neural-network-from-scratch) | Neurônio em NumPy com pesos iguais aos do scikit-learn, aplicado a 1.000 pedidos de crédito. Com o limiar tirado da matriz de custo do banco (1/6), o custo cai 30% em relação ao limiar de 0,5. | produto de matrizes, regra da cadeia, gradiente descendente |
+| 3 | [PCA com autovetores](projects/03-pca-eigenvectors) | Na curva de juros prefixada do Tesouro, de 2007 a 2026, nível e inclinação explicam 96% da variação diária. No dataset do curso, que são linhagens de câncer de pulmão, o 1º componente ordena os dois tipos de câncer sem ver os rótulos. | covariância, autovalores e autovetores, SVD |
+| 4 | [Transformer para séries temporais](projects/04-transformer-time-series) | Na volatilidade diária do BOVA11, um Transformer de 17 mil parâmetros empata com o modelo HAR de 4 coeficientes. Na série do curso, uma regressão linear de 51 coeficientes chega ao piso do ruído, e o Transformer de 275 mil parâmetros empata com repetir o último valor. | atenção, produto escalar, softmax, codificação posicional |
+| 5 | [Variáveis categóricas](projects/05-categorical-variables) | No crédito, uma coluna de puro sorteio com target encoding calculado antes da divisão leva a AUC de 0,77 para 0,89; com cross-fitting, o modelo ignora a coluna. No dataset do curso, a diferença entre one-hot e codificação ordinal é ruído. | codificação one-hot, ordinal e target encoding, qui-quadrado |
+| 6 | [Modelagem estatística](projects/06-statistical-modeling) | Sensibilidade de 81 ações ao dólar com o Ibovespa constante: Suzano e Klabin sobem cerca de 1% e 0,8% para cada 1% de alta do dólar na semana. Na base de expectativa de vida, o erro-padrão agrupado por país sai de 2,4 a 3,1 vezes maior que o comum. | regressão linear, VIF, erro-padrão agrupado, efeitos fixos |
+| 7 | [Distribuições contínuas](projects/07-continuous-distributions) | No Ibovespa, de 2014 a 2026, a normal prevê 8,6 dias além de 3 desvios e foram 33; a t de Student acompanha bem melhor a cauda. Nos exemplos do curso, a chance de pelo menos um incidente na próxima hora é 95% (o material calculou a de nenhum, 4,98%). | densidade, integral, uniforme, exponencial, normal, t de Student |
+| 8 | [Testes de suposições](projects/08-assumption-tests) | No beta de 81 ações, o erro-padrão comum sai com metade do tamanho do robusto (HC3). No dataset do curso, os testes refeitos numa ordem com significado rejeitam linearidade, independência e variância constante; o material os aplicou em dados embaralhados. | VIF, rainbow, Durbin-Watson, Breusch-Pagan, erro-padrão robusto |
+| 9 | [Regressão não paramétrica](projects/09-nonparametric-regression) | LOWESS escrito à mão, igual ao do statsmodels. No BOVA11, a volatilidade esperada para o dia seguinte é 13,2% depois de um dia parado, 17,8% depois de uma alta de 3% e 19,5% depois de uma queda de 3%, um V torto que uma reta não capta. | LOWESS, validação cruzada, Kolmogorov-Smirnov, Lilliefors |
+| 10 | [Teste A/B](projects/10-ab-test) | Com 286 mil usuários, o intervalo de 95% da diferença de conversão vai de -0,09 a +0,38 p.p., e o teste só detectava com 80% de chance efeitos a partir de 0,34 p.p. Em 4.000 testes A/A simulados, olhar o resultado todo dia leva o falso positivo de 5,5% para 27%. | teste de duas proporções, intervalo de confiança, poder, testes sequenciais |
 
-![Curva de juros](projetos/03-pca-autovetores/figuras/curva-componentes.png)
+![Curva de juros](projects/03-pca-eigenvectors/figures/curve-components.png)
 
-Pesos dos três primeiros componentes da curva prefixada em cada prazo, 2007 a 2026 ([projeto 3](projetos/03-pca-autovetores)).
+Pesos dos três primeiros componentes da curva prefixada em cada prazo, 2007 a 2026 ([projeto 3](projects/03-pca-eigenvectors)).
 
-![Sensibilidade ao dólar](projetos/06-modelagem-estatistica/figuras/sensibilidade-dolar.png)
+![Sensibilidade ao dólar](projects/06-statistical-modeling/figures/dollar-sensitivity.png)
 
-Sensibilidade ao dólar com o Ibovespa constante, por ação e por setor, em retornos semanais ([projeto 6](projetos/06-modelagem-estatistica)).
+Sensibilidade ao dólar com o Ibovespa constante, por ação e por setor, em retornos semanais ([projeto 6](projects/06-statistical-modeling)).
 
-![Caudas do Ibovespa](projetos/07-distribuicoes-continuas/figuras/caudas-ibovespa.png)
+![Caudas do Ibovespa](projects/07-continuous-distributions/figures/ibovespa-tails.png)
 
-Retornos diários do Ibovespa em escala log, com a normal e a t de Student ajustadas ([projeto 7](projetos/07-distribuicoes-continuas)).
+Retornos diários do Ibovespa em escala log, com a normal e a t de Student ajustadas ([projeto 7](projects/07-continuous-distributions)).
 
 ## Problemas no material
 
@@ -50,21 +52,21 @@ Retornos diários do Ibovespa em escala log, com a normal e a t de Student ajust
 
 | capítulo | assunto |
 |---|---|
-| [cap03-formulas-em-codigo](exercicios/cap03-formulas-em-codigo) | fórmulas traduzidas para código: área, temperatura, equações, média, fatorial, Fibonacci, juros compostos |
-| [cap04-funcoes-e-graficos](exercicios/cap04-funcoes-e-graficos) | funções linear, quadrática, senoidal, exponencial e logarítmica com gráficos |
-| [cap08-distancia-entre-vetores](exercicios/cap08-distancia-entre-vetores) | distância euclidiana, validação, N dimensões, distância de cada linha de uma matriz |
-| [cap10-operacoes-com-matrizes](exercicios/cap10-operacoes-com-matrizes) | soma, produto, transposta, traço e determinante por Laplace, com e sem NumPy |
-| [cap10-determinante-e-inversa](exercicios/cap10-determinante-e-inversa) | determinante, inversa 2x2 à mão, matriz singular, número de condição |
-| [cap18-distribuicoes-de-probabilidade](exercicios/cap18-distribuicoes-de-probabilidade) | uniforme, binomial, Poisson, geométrica e binomial negativa, com fórmula, scipy e simulação |
+| [ch03-formulas-in-code](exercises/ch03-formulas-in-code) | fórmulas traduzidas para código: área, temperatura, equações, média, fatorial, Fibonacci, juros compostos |
+| [ch04-functions-and-plots](exercises/ch04-functions-and-plots) | funções linear, quadrática, senoidal, exponencial e logarítmica com gráficos |
+| [ch08-distance-between-vectors](exercises/ch08-distance-between-vectors) | distância euclidiana, validação, N dimensões, distância de cada linha de uma matriz |
+| [ch10-matrix-operations](exercises/ch10-matrix-operations) | soma, produto, transposta, traço e determinante por Laplace, com e sem NumPy |
+| [ch10-determinant-and-inverse](exercises/ch10-determinant-and-inverse) | determinante, inversa 2x2 à mão, matriz singular, número de condição |
+| [ch18-probability-distributions](exercises/ch18-probability-distributions) | uniforme, binomial, Poisson, geométrica e binomial negativa, com fórmula, scipy e simulação |
 
 ## Anotações
 
 | notebook | assunto |
 |---|---|
-| [algebra-linear-com-numpy](anotacoes/algebra-linear-com-numpy.ipynb) | Lab 5: tensores, shapes, produto de matrizes, normas, determinante, inversa, sistemas lineares, autovalores e PCA |
-| [calculo-e-derivadas](anotacoes/calculo-e-derivadas.ipynb) | Lab 6: limites, derivadas, regra da cadeia, gradiente de um neurônio e gradiente descendente |
-| [distribuicoes-discretas](anotacoes/distribuicoes-discretas.ipynb) | Lab 7: as seis distribuições discretas conferidas por fórmula, scipy e simulação, e a sobredispersão nos dias de movimento forte do Ibovespa |
-| [testes-nao-parametricos](anotacoes/testes-nao-parametricos.ipynb) | Wilcoxon, Mann-Whitney, Kruskal-Wallis, Dunn e Spearman: o que cada um testa, poder contra o teste t com cauda gorda e o Pearson de 0,28 entre movimentos absolutos do Ibovespa em dias seguidos, que vem quase todo de 47 pregões da crise de 2020 |
+| [linear-algebra-with-numpy](notes/linear-algebra-with-numpy.ipynb) | Lab 5: tensores, shapes, produto de matrizes, normas, determinante, inversa, sistemas lineares, autovalores e PCA |
+| [calculus-and-derivatives](notes/calculus-and-derivatives.ipynb) | Lab 6: limites, derivadas, regra da cadeia, gradiente de um neurônio e gradiente descendente |
+| [discrete-distributions](notes/discrete-distributions.ipynb) | Lab 7: as seis distribuições discretas conferidas por fórmula, scipy e simulação, e a sobredispersão nos dias de movimento forte do Ibovespa |
+| [nonparametric-tests](notes/nonparametric-tests.ipynb) | Wilcoxon, Mann-Whitney, Kruskal-Wallis, Dunn e Spearman: o que cada um testa, poder contra o teste t com cauda gorda e o Pearson de 0,28 entre movimentos absolutos do Ibovespa em dias seguidos, que vem quase todo de 47 pregões da crise de 2020 |
 
 ## Como rodar
 
@@ -72,7 +74,7 @@ Retornos diários do Ibovespa em escala log, com a normal e a t de Student ajust
 python -m venv .venv
 .venv\Scripts\activate           # Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest projetos        # testes dos projetos
+python -m pytest projects        # testes dos projetos
 jupyter lab
 ```
 

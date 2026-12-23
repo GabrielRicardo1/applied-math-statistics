@@ -1,6 +1,7 @@
-"""Transformer para séries temporais com as peças escritas à mão: codificação
-posicional, atenção, multi-head attention e camada de encoder. Mais as
-janelas, o treino com parada antecipada e a previsão de vários passos."""
+"""Transformer for time series with the building blocks written by hand:
+positional encoding, attention, multi-head attention and the encoder layer.
+Plus the sliding windows, training with early stopping and multi-step
+forecasting."""
 
 import copy
 import math
@@ -10,8 +11,8 @@ import torch
 import torch.nn as nn
 
 
-def codificacao_posicional(n, d):
-    """PE(pos, 2i) = sen(pos / 10000^(2i/d)) e PE(pos, 2i+1) = cos(...)."""
+def positional_encoding(n, d):
+    """PE(pos, 2i) = sin(pos / 10000^(2i/d)) and PE(pos, 2i+1) = cos(...)."""
     pos = torch.arange(n, dtype=torch.float32).unsqueeze(1)
     freq = torch.exp(torch.arange(0, d, 2, dtype=torch.float32) * (-math.log(10000.0) / d))
     pe = torch.zeros(n, d)
@@ -20,154 +21,154 @@ def codificacao_posicional(n, d):
     return pe
 
 
-def atencao(q, k, v):
-    """softmax(Q K^T / sqrt(d_k)) V. Devolve a saída e os pesos."""
-    pesos = torch.softmax(q @ k.transpose(-2, -1) / math.sqrt(q.size(-1)), dim=-1)
-    return pesos @ v, pesos
+def attention(q, k, v):
+    """softmax(Q K^T / sqrt(d_k)) V. Returns the output and the weights."""
+    weights = torch.softmax(q @ k.transpose(-2, -1) / math.sqrt(q.size(-1)), dim=-1)
+    return weights @ v, weights
 
 
 class MultiHead(nn.Module):
-    """Projeta a entrada em Q, K e V, divide em h cabeças de tamanho d/h,
-    aplica a atenção em cada uma e junta de volta com uma projeção final."""
+    """Projects the input into Q, K and V, splits them into h heads of size d/h,
+    applies attention to each head and merges them back with a final projection."""
 
-    def __init__(self, d, cabecas):
+    def __init__(self, d, heads):
         super().__init__()
-        assert d % cabecas == 0
-        self.h = cabecas
+        assert d % heads == 0
+        self.h = heads
         self.qkv = nn.Linear(d, 3 * d)
-        self.saida = nn.Linear(d, d)
-        self.pesos = None
+        self.out = nn.Linear(d, d)
+        self.weights = None
 
     def forward(self, x):
         b, n, d = x.shape
         q, k, v = self.qkv(x).chunk(3, dim=-1)
         # (b, n, d) -> (b, h, n, d/h)
         q, k, v = (t.view(b, n, self.h, d // self.h).transpose(1, 2) for t in (q, k, v))
-        z, self.pesos = atencao(q, k, v)
-        return self.saida(z.transpose(1, 2).reshape(b, n, d))
+        z, self.weights = attention(q, k, v)
+        return self.out(z.transpose(1, 2).reshape(b, n, d))
 
 
-class CamadaEncoder(nn.Module):
-    """Atenção e feedforward, cada um com conexão residual e LayerNorm
-    depois da soma (a ordem do artigo original e do PyTorch por padrão)."""
+class EncoderLayer(nn.Module):
+    """Attention and feedforward, each with a residual connection and LayerNorm
+    after the sum (the order of the original paper and of PyTorch's default)."""
 
-    def __init__(self, d, cabecas, ff, dropout):
+    def __init__(self, d, heads, ff, dropout):
         super().__init__()
-        self.atencao = MultiHead(d, cabecas)
+        self.attention = MultiHead(d, heads)
         self.ff = nn.Sequential(nn.Linear(d, ff), nn.ReLU(), nn.Dropout(dropout), nn.Linear(ff, d))
-        self.norma1 = nn.LayerNorm(d)
-        self.norma2 = nn.LayerNorm(d)
+        self.norm1 = nn.LayerNorm(d)
+        self.norm2 = nn.LayerNorm(d)
         self.drop1 = nn.Dropout(dropout)
         self.drop2 = nn.Dropout(dropout)
 
     def forward(self, x):
-        x = self.norma1(x + self.drop1(self.atencao(x)))
-        return self.norma2(x + self.drop2(self.ff(x)))
+        x = self.norm1(x + self.drop1(self.attention(x)))
+        return self.norm2(x + self.drop2(self.ff(x)))
 
 
 class Transformer(nn.Module):
-    """Entrada (lote, janela, variáveis) -> uma previsão por janela.
+    """Input (batch, window, features) -> one forecast per window.
 
-    Embedding linear escalado por sqrt(d), soma da codificação posicional,
-    camadas de encoder, média ao longo do tempo e uma camada linear de saída."""
+    Linear embedding scaled by sqrt(d), plus the positional encoding, encoder
+    layers, mean over time and a linear output layer."""
 
-    def __init__(self, variaveis=1, d=32, cabecas=2, camadas=2, ff=64, dropout=0.1, janela_max=512):
+    def __init__(self, n_features=1, d=32, heads=2, layers=2, ff=64, dropout=0.1, max_window=512):
         super().__init__()
-        self.config = dict(variaveis=variaveis, d=d, cabecas=cabecas, camadas=camadas, ff=ff,
-                           dropout=dropout, janela_max=janela_max)
+        self.config = dict(n_features=n_features, d=d, heads=heads, layers=layers, ff=ff,
+                           dropout=dropout, max_window=max_window)
         self.d = d
-        self.embedding = nn.Linear(variaveis, d)
-        self.register_buffer('pe', codificacao_posicional(janela_max, d))
+        self.embedding = nn.Linear(n_features, d)
+        self.register_buffer('pe', positional_encoding(max_window, d))
         self.drop = nn.Dropout(dropout)
-        self.camadas = nn.ModuleList(CamadaEncoder(d, cabecas, ff, dropout) for _ in range(camadas))
-        self.saida = nn.Linear(d, 1)
+        self.layers = nn.ModuleList(EncoderLayer(d, heads, ff, dropout) for _ in range(layers))
+        self.out = nn.Linear(d, 1)
 
     def forward(self, x):
         z = self.drop(self.embedding(x) * math.sqrt(self.d) + self.pe[: x.size(1)])
-        for camada in self.camadas:
-            z = camada(z)
-        return self.saida(z.mean(dim=1)).squeeze(-1)
+        for layer in self.layers:
+            z = layer(z)
+        return self.out(z.mean(dim=1)).squeeze(-1)
 
 
-def n_parametros(modelo):
-    return sum(p.numel() for p in modelo.parameters())
+def n_parameters(model):
+    return sum(p.numel() for p in model.parameters())
 
 
-def janelas(serie, tamanho, alvo=None):
-    """Janelas deslizantes: X[i] = serie[i : i + tamanho] e y[i] = alvo[i + tamanho].
+def windows(series, size, target=None):
+    """Sliding windows: X[i] = series[i : i + size] and y[i] = target[i + size].
 
-    serie pode ter várias colunas (variáveis); alvo é a série a prever, por
-    padrão a primeira coluna."""
-    serie = np.asarray(serie, dtype=np.float32)
-    if serie.ndim == 1:
-        serie = serie[:, None]
-    alvo = serie[:, 0] if alvo is None else np.asarray(alvo, dtype=np.float32)
-    X = np.lib.stride_tricks.sliding_window_view(serie, tamanho, axis=0)[:-1].transpose(0, 2, 1)
-    return np.ascontiguousarray(X), alvo[tamanho:]
+    series may have several columns (features); target is the series to
+    forecast, the first column by default."""
+    series = np.asarray(series, dtype=np.float32)
+    if series.ndim == 1:
+        series = series[:, None]
+    target = series[:, 0] if target is None else np.asarray(target, dtype=np.float32)
+    X = np.lib.stride_tricks.sliding_window_view(series, size, axis=0)[:-1].transpose(0, 2, 1)
+    return np.ascontiguousarray(X), target[size:]
 
 
-def treinar(modelo, X, y, X_val, y_val, epocas=100, taxa=1e-3, lote=32, paciencia=15, semente=0):
-    """Adam com MSE. Guarda os pesos da época com menor erro na validação e
-    para se ele não melhorar em `paciencia` épocas seguidas."""
-    torch.manual_seed(semente)
+def train(model, X, y, X_val, y_val, epochs=100, lr=1e-3, batch_size=32, patience=15, seed=0):
+    """Adam with MSE. Keeps the weights of the epoch with the lowest validation
+    error and stops if it does not improve for `patience` epochs in a row."""
+    torch.manual_seed(seed)
     X, y = torch.as_tensor(X), torch.as_tensor(y)
     X_val, y_val = torch.as_tensor(X_val), torch.as_tensor(y_val)
-    otimizador = torch.optim.Adam(modelo.parameters(), lr=taxa)
-    perda = nn.MSELoss()
-    historico = {'treino': [], 'validacao': []}
-    melhor, melhor_estado, sem_melhora = math.inf, None, 0
-    for _ in range(epocas):
-        modelo.train()
-        ordem = torch.randperm(len(X))
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    loss_fn = nn.MSELoss()
+    history = {'train': [], 'val': []}
+    best, best_state, no_improvement = math.inf, None, 0
+    for _ in range(epochs):
+        model.train()
+        order = torch.randperm(len(X))
         total = 0.0
-        for i in range(0, len(X), lote):
-            idx = ordem[i : i + lote]
-            otimizador.zero_grad()
-            erro = perda(modelo(X[idx]), y[idx])
-            erro.backward()
-            otimizador.step()
-            total += erro.item() * len(idx)
-        historico['treino'].append(total / len(X))
-        val = float(((prever(modelo, X_val) - y_val.numpy()) ** 2).mean())
-        historico['validacao'].append(val)
-        if val < melhor:
-            melhor, melhor_estado, sem_melhora = val, copy.deepcopy(modelo.state_dict()), 0
+        for i in range(0, len(X), batch_size):
+            idx = order[i : i + batch_size]
+            optimizer.zero_grad()
+            loss = loss_fn(model(X[idx]), y[idx])
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(idx)
+        history['train'].append(total / len(X))
+        val = float(((predict(model, X_val) - y_val.numpy()) ** 2).mean())
+        history['val'].append(val)
+        if val < best:
+            best, best_state, no_improvement = val, copy.deepcopy(model.state_dict()), 0
         else:
-            sem_melhora += 1
-            if sem_melhora >= paciencia:
+            no_improvement += 1
+            if no_improvement >= patience:
                 break
-    modelo.load_state_dict(melhor_estado)
-    return historico
+    model.load_state_dict(best_state)
+    return history
 
 
 @torch.no_grad()
-def prever(modelo, X, lote=1024):
-    modelo.eval()
+def predict(model, X, batch_size=1024):
+    model.eval()
     X = torch.as_tensor(X)
-    return torch.cat([modelo(X[i : i + lote]) for i in range(0, len(X), lote)]).numpy()
+    return torch.cat([model(X[i : i + batch_size]) for i in range(0, len(X), batch_size)]).numpy()
 
 
 @torch.no_grad()
-def prever_passos(modelo, janela, passos):
-    """Previsão recursiva de uma série univariada: cada previsão entra no fim
-    da janela e a observação mais antiga sai."""
-    modelo.eval()
-    atual = torch.as_tensor(np.asarray(janela, dtype=np.float32).reshape(1, -1, 1))
-    saida = []
-    for _ in range(passos):
-        p = modelo(atual)
-        saida.append(p.item())
-        atual = torch.cat([atual[:, 1:], p.view(1, 1, 1)], dim=1)
-    return np.array(saida)
+def forecast_steps(model, window, steps):
+    """Recursive forecast of a univariate series: each forecast enters at the
+    end of the window and the oldest observation drops out."""
+    model.eval()
+    current = torch.as_tensor(np.asarray(window, dtype=np.float32).reshape(1, -1, 1))
+    output = []
+    for _ in range(steps):
+        p = model(current)
+        output.append(p.item())
+        current = torch.cat([current[:, 1:], p.view(1, 1, 1)], dim=1)
+    return np.array(output)
 
 
-def salvar(modelo, caminho, **extras):
-    torch.save({'config': modelo.config, 'pesos': modelo.state_dict(), 'extras': extras}, caminho)
+def save(model, path, **extras):
+    torch.save({'config': model.config, 'weights': model.state_dict(), 'extras': extras}, path)
 
 
-def carregar(caminho):
-    pacote = torch.load(caminho, weights_only=False)
-    modelo = Transformer(**pacote['config'])
-    modelo.load_state_dict(pacote['pesos'])
-    modelo.eval()
-    return modelo, pacote['extras']
+def load(path):
+    package = torch.load(path, weights_only=False)
+    model = Transformer(**package['config'])
+    model.load_state_dict(package['weights'])
+    model.eval()
+    return model, package['extras']

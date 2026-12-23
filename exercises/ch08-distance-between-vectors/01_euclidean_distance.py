@@ -1,17 +1,17 @@
-# Distância euclidiana entre dois vetores de mesma dimensão
-# d(u, v) = raiz da soma de (u_i - v_i)^2
+# Euclidean distance between two vectors of the same dimension
+# d(u, v) = square root of the sum of (u_i - v_i)^2
 import math
 
 
-def distancia_euclidiana(u, v):
-    soma = 0
+def euclidean_distance(u, v):
+    total = 0
     for a, b in zip(u, v):
-        soma += (a - b) ** 2
-    return math.sqrt(soma)
+        total += (a - b) ** 2
+    return math.sqrt(total)
 
 
 u = [1, 2, 3]
 v = [4, 5, 6]
 
-# cada coordenada difere em 3, então d = raiz(3 * 9) = raiz(27)
-print(distancia_euclidiana(u, v))
+# every coordinate differs by 3, so d = sqrt(3 * 9) = sqrt(27)
+print(euclidean_distance(u, v))

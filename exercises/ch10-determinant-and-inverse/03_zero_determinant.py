@@ -1,4 +1,4 @@
-# Uma matriz só tem inversa se o determinante for diferente de zero
+# A matrix has an inverse only if its determinant is nonzero
 import numpy as np
 
 M = np.array([[1, 1, 1],
@@ -6,8 +6,8 @@ M = np.array([[1, 1, 1],
               [3, 3, 3]])
 
 det = np.linalg.det(M)
-print("determinante:", det)
+print("determinant:", det)
 
-# As linhas são múltiplas umas das outras: o posto é 1, a matriz achata o espaço 3D numa reta.
-print("posto:", np.linalg.matrix_rank(M))
-print("tem inversa?", not np.isclose(det, 0))
+# The rows are multiples of each other: the rank is 1, and the matrix flattens 3D space onto a line.
+print("rank:", np.linalg.matrix_rank(M))
+print("invertible?", not np.isclose(det, 0))

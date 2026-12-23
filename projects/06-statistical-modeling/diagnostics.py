@@ -1,6 +1,7 @@
-"""Funções de apoio do Projeto 6: leitura da base de expectativa de vida com os
-nomes usados no curso, o filtro de outliers do material, a detecção de valores
-fora da escala do próprio país e a regressão de uma ação no Ibovespa e no dólar."""
+"""Helper functions for Project 6: loading the life expectancy dataset with the
+names used in the course, the course material's outlier filter, the detection of
+values out of scale for their own country and the regression of a stock on the
+Ibovespa and the dollar."""
 
 from pathlib import Path
 
@@ -8,10 +9,10 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-DADOS = Path(__file__).parent / 'dados'
+DATA_DIR = Path(__file__).parent / 'data'
 
-# nome original (com os espaços do arquivo) -> nome usado no curso
-COLUNAS = {
+# original name (with the spaces from the file) -> name used in the course
+COLUMNS = {
     'Country': 'country', 'Life expectancy ': 'life_expectancy', 'Year': 'year', 'Status': 'status',
     'Adult Mortality': 'adult_mortality', 'infant deaths': 'inf_death', 'Alcohol': 'alcohol',
     'Hepatitis B': 'hepatitisB', 'Measles ': 'measles', ' BMI ': 'bmi', 'Polio': 'polio',
@@ -21,56 +22,56 @@ COLUNAS = {
 }
 
 
-def carregar_expectativa():
-    """A base do curso só com as colunas que o material usa, renomeadas."""
-    bruto = pd.read_csv(DADOS / 'expectativa_vida.csv')
-    return bruto[list(COLUNAS)].rename(columns=COLUNAS)
+def load_life_expectancy():
+    """The course dataset with only the columns the material uses, renamed."""
+    raw = pd.read_csv(DATA_DIR / 'life_expectancy.csv')
+    return raw[list(COLUMNS)].rename(columns=COLUMNS)
 
 
-def filtro_iqr(df, colunas, k=1.5):
-    """True nas linhas sem nenhum valor fora de [Q1 - k*IQR, Q3 + k*IQR].
+def iqr_filter(df, columns, k=1.5):
+    """True for rows with no value outside [Q1 - k*IQR, Q3 + k*IQR].
 
-    Valores ausentes não contam como outlier, como no material."""
-    q1, q3 = df[colunas].quantile(0.25), df[colunas].quantile(0.75)
+    Missing values do not count as outliers, as in the course material."""
+    q1, q3 = df[columns].quantile(0.25), df[columns].quantile(0.75)
     iqr = q3 - q1
-    fora = (df[colunas] < q1 - k * iqr) | (df[colunas] > q3 + k * iqr)
-    return ~fora.any(axis=1)
+    outside = (df[columns] < q1 - k * iqr) | (df[columns] > q3 + k * iqr)
+    return ~outside.any(axis=1)
 
 
-def fora_da_escala(df, coluna, grupo='country', fator=5):
-    """True nos valores mais de `fator` vezes acima ou abaixo da mediana do
-    próprio grupo. Pega dígito perdido ou vírgula deslocada: a população do
-    Brasil não vai de 175 milhões para 1,8 milhão de um ano para o outro."""
-    razao = df[coluna] / df.groupby(grupo)[coluna].transform('median')
-    return (razao > fator) | (razao < 1 / fator)
+def out_of_scale(df, column, group='country', factor=5):
+    """True for values more than `factor` times above or below the median of
+    their own group. It catches a dropped digit or a misplaced decimal point:
+    Brazil's population does not go from 175 million to 1.8 million in a year."""
+    ratio = df[column] / df.groupby(group)[column].transform('median')
+    return (ratio > factor) | (ratio < 1 / factor)
 
 
-def sensibilidade(retornos, ticker, defasagens=4):
-    """Regressão do retorno da ação no Ibovespa e no dólar, com erro-padrão de
-    Newey-West (robusto a autocorrelação e heterocedasticidade).
+def sensitivity(returns, ticker, lags=4):
+    """Regression of the stock's return on the Ibovespa and the dollar, with
+    Newey-West standard errors (robust to autocorrelation and heteroskedasticity).
 
-    O coeficiente do dólar é a sensibilidade ao câmbio com o Ibovespa
-    constante, e o do Ibovespa é o beta com o câmbio constante."""
-    dados = retornos[[ticker, 'IBOV', 'USD']].dropna().rename(columns={ticker: 'acao'})
-    comum = smf.ols('acao ~ IBOV + USD', data=dados).fit()
-    robusto = smf.ols('acao ~ IBOV + USD', data=dados).fit(cov_type='HAC', cov_kwds={'maxlags': defasagens})
+    The dollar coefficient is the exchange rate sensitivity holding the Ibovespa
+    constant, and the Ibovespa coefficient is the beta holding the dollar constant."""
+    data = returns[[ticker, 'IBOV', 'USD']].dropna().rename(columns={ticker: 'stock'})
+    ols = smf.ols('stock ~ IBOV + USD', data=data).fit()
+    hac = smf.ols('stock ~ IBOV + USD', data=data).fit(cov_type='HAC', cov_kwds={'maxlags': lags})
     return {
-        'ticker': ticker, 'n': int(robusto.nobs),
-        'beta_ibov': robusto.params['IBOV'], 'beta_usd': robusto.params['USD'],
-        't_usd_comum': comum.tvalues['USD'], 't_usd_hac': robusto.tvalues['USD'],
-        'r2': robusto.rsquared,
+        'ticker': ticker, 'n': int(hac.nobs),
+        'beta_ibov': hac.params['IBOV'], 'beta_usd': hac.params['USD'],
+        't_usd_ols': ols.tvalues['USD'], 't_usd_hac': hac.tvalues['USD'],
+        'r2': hac.rsquared,
     }
 
 
 def vif(df):
-    """Fator de inflação da variância de cada coluna: 1 / (1 - R²) da regressão
-    dessa coluna em todas as outras. 1 é nenhuma colinearidade."""
+    """Variance inflation factor of each column: 1 / (1 - R²) of the regression
+    of that column on all the others. 1 means no collinearity."""
     X = np.c_[np.ones(len(df)), df.to_numpy(float)]
-    saida = {}
+    out = {}
     for j, c in enumerate(df.columns, start=1):
-        outras = np.delete(X, j, axis=1)
-        coef = np.linalg.lstsq(outras, X[:, j], rcond=None)[0]
-        resid = X[:, j] - outras @ coef
+        others = np.delete(X, j, axis=1)
+        coef = np.linalg.lstsq(others, X[:, j], rcond=None)[0]
+        resid = X[:, j] - others @ coef
         r2 = 1 - resid.var() / X[:, j].var()
-        saida[c] = 1 / (1 - r2)
-    return pd.Series(saida)
+        out[c] = 1 / (1 - r2)
+    return pd.Series(out)

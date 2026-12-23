@@ -7,41 +7,41 @@ from sklearn.preprocessing import StandardScaler
 
 from pca import PCA
 
-dados = pd.read_csv(Path(__file__).parent / 'dados' / 'linhagens_pulmao.csv', index_col=0).to_numpy(dtype=float)
+data = pd.read_csv(Path(__file__).parent / 'data' / 'lung_cell_lines.csv', index_col=0).to_numpy(dtype=float)
 
 
-def test_variancia_explicada_igual_ao_sklearn():
-    meu = PCA(padronizar=False).fit(dados)
-    sk = PCA_sklearn().fit(dados)
-    assert np.allclose(meu.variancia_explicada[:len(sk.explained_variance_ratio_)], sk.explained_variance_ratio_)
+def test_explained_variance_matches_sklearn():
+    mine = PCA(standardize=False).fit(data)
+    sk = PCA_sklearn().fit(data)
+    assert np.allclose(mine.explained_variance[:len(sk.explained_variance_ratio_)], sk.explained_variance_ratio_)
 
 
-def test_projecao_igual_ao_sklearn_a_menos_do_sinal():
-    # StandardScaler divide pelo desvio com ddof=0; a minha classe usa ddof=1
-    Z = StandardScaler().fit_transform(dados) * np.sqrt((len(dados) - 1) / len(dados))
-    meu = PCA(n_componentes=5).fit_transform(dados)
+def test_projection_matches_sklearn_up_to_sign():
+    # StandardScaler divides by the ddof=0 standard deviation; my class uses ddof=1
+    Z = StandardScaler().fit_transform(data) * np.sqrt((len(data) - 1) / len(data))
+    mine = PCA(n_components=5).fit_transform(data)
     sk = PCA_sklearn(n_components=5).fit_transform(Z)
-    assert np.allclose(np.abs(meu), np.abs(sk))
+    assert np.allclose(np.abs(mine), np.abs(sk))
 
 
-def test_autovetores_ortonormais():
-    V = PCA().fit(dados).componentes
+def test_eigenvectors_are_orthonormal():
+    V = PCA().fit(data).components
     assert np.allclose(V.T @ V, np.eye(V.shape[1]))
 
 
-def test_menos_amostras_que_variaveis_zera_autovalores():
-    # 40 linhas e 49 colunas: posto 39, então 10 autovalores são zero
-    m = PCA().fit(dados)
-    assert (m.autovalores < 1e-9 * m.autovalores[0]).sum() == 10
+def test_fewer_samples_than_variables_gives_zero_eigenvalues():
+    # 40 rows and 49 columns: rank 39, so 10 eigenvalues are zero
+    m = PCA().fit(data)
+    assert (m.eigenvalues < 1e-9 * m.eigenvalues[0]).sum() == 10
 
 
-def test_reconstrucao_com_todos_os_componentes():
-    m = PCA().fit(dados)
-    assert np.allclose(m.inverse_transform(m.transform(dados)), dados)
+def test_reconstruction_with_all_components():
+    m = PCA().fit(data)
+    assert np.allclose(m.inverse_transform(m.transform(data)), data)
 
 
-def test_n_para():
+def test_n_for():
     m = PCA()
-    m.variancia_explicada = np.array([0.5, 0.3, 0.15, 0.05])
-    assert m.n_para(0.8) == 2
-    assert m.n_para(0.81) == 3
+    m.explained_variance = np.array([0.5, 0.3, 0.15, 0.05])
+    assert m.n_for(0.8) == 2
+    assert m.n_for(0.81) == 3

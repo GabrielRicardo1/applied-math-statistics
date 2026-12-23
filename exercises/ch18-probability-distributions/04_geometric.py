@@ -1,9 +1,9 @@
-# Cada teste com usuário tem 10% de chance de feedback positivo.
-# Chance de o primeiro positivo vir só no 5º teste: 4 negativos e depois 1 positivo.
+# Each user test has a 10% chance of positive feedback.
+# Chance that the first positive comes only on the 5th test: 4 negatives and then 1 positive.
 from scipy.stats import geom
 
 p = 0.10
-print(f"fórmula: {(1 - p) ** 4 * p:.4f}")
+print(f"formula: {(1 - p) ** 4 * p:.4f}")
 print(f"scipy:   {geom.pmf(5, p):.4f}")
-print(f"testes esperados até o primeiro positivo: {1 / p:.0f}")
-print(f"chance de precisar de mais de 20 testes: {geom.sf(20, p):.2%}")
+print(f"expected tests until the first positive: {1 / p:.0f}")
+print(f"chance of needing more than 20 tests: {geom.sf(20, p):.2%}")

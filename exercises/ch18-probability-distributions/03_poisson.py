@@ -1,10 +1,10 @@
-# Média de 12 pedidos por hora: chance de exatamente 15 numa hora
+# Average of 12 orders per hour: chance of exactly 15 in one hour
 from scipy.stats import poisson
 
 lam = 12
 print(f"P(X = 15) = {poisson.pmf(15, lam):.4f}")
 
-# Para dimensionar a operação, a pergunta útil costuma ser "quantos pedidos cobrem 95% das horas"
+# For capacity planning, the useful question is usually "how many orders cover 95% of the hours"
 for q in (0.90, 0.95, 0.99):
-    print(f"em {q:.0%} das horas chegam no máximo {poisson.ppf(q, lam):.0f} pedidos")
+    print(f"in {q:.0%} of the hours at most {poisson.ppf(q, lam):.0f} orders arrive")
 print(f"P(X > 15) = {poisson.sf(15, lam):.4f}")

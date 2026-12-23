@@ -1,33 +1,33 @@
-# Distância de cada linha de uma matriz até um vetor de referência.
-# É o que um KNN faz para achar os vizinhos de um ponto novo.
+# Distance from each row of a matrix to a reference vector.
+# This is what KNN does to find the neighbors of a new point.
 import numpy as np
 
 
-def distancias_loop(matriz, referencia):
-    resultado = []
-    for linha in matriz:
-        resultado.append(float(np.linalg.norm(np.subtract(linha, referencia))))
-    return resultado
+def distances_loop(matrix, reference):
+    result = []
+    for row in matrix:
+        result.append(float(np.linalg.norm(np.subtract(row, reference))))
+    return result
 
 
-def distancias_vetorizado(matriz, referencia):
-    # broadcasting: a referência (n,) é subtraída de cada linha da matriz (m, n)
-    return np.linalg.norm(np.asarray(matriz) - np.asarray(referencia), axis=1)
+def distances_vectorized(matrix, reference):
+    # broadcasting: the reference (n,) is subtracted from every row of the matrix (m, n)
+    return np.linalg.norm(np.asarray(matrix) - np.asarray(reference), axis=1)
 
 
-clientes = [
+customers = [
     [25, 3000, 1],
     [40, 8000, 3],
     [33, 5000, 2],
     [58, 12000, 0],
 ]
-novo_cliente = [30, 4500, 2]
+new_customer = [30, 4500, 2]
 
-print(distancias_loop(clientes, novo_cliente))
-print(distancias_vetorizado(clientes, novo_cliente))
+print(distances_loop(customers, new_customer))
+print(distances_vectorized(customers, new_customer))
 
-# A segunda coluna (renda) domina a distância porque está numa escala muito maior.
-# Padronizando cada coluna (média 0, desvio 1) todas passam a pesar parecido.
-m = np.asarray(clientes, dtype=float)
-media, desvio = m.mean(axis=0), m.std(axis=0)
-print(distancias_vetorizado((m - media) / desvio, (np.asarray(novo_cliente) - media) / desvio))
+# The second column (income) dominates the distance because it is on a much larger scale.
+# After standardizing each column (mean 0, standard deviation 1) they all carry similar weight.
+m = np.asarray(customers, dtype=float)
+mean, std = m.mean(axis=0), m.std(axis=0)
+print(distances_vectorized((m - mean) / std, (np.asarray(new_customer) - mean) / std))

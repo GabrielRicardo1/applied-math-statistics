@@ -1,7 +1,7 @@
-"""Contas de um teste A/B de conversão escritas à mão: teste z de duas
-proporções, intervalo de confiança da diferença, tamanho de amostra, efeito
-mínimo detectável, checagem da divisão dos grupos e a simulação do erro de
-olhar o resultado todo dia."""
+"""The math of a conversion A/B test written by hand: two-proportion z test,
+confidence interval of the difference, sample size, minimum detectable
+effect, check of the group split and the simulation of the error of looking
+at the result every day."""
 
 from pathlib import Path
 
@@ -9,60 +9,61 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-DADOS = Path(__file__).parent / 'dados'
+DATA_DIR = Path(__file__).parent / 'data'
 
 
-def carregar():
-    return pd.read_csv(DADOS / 'campanha.csv.gz', parse_dates=['timestamp'])
+def load():
+    return pd.read_csv(DATA_DIR / 'campaign.csv.gz', parse_dates=['timestamp'])
 
 
-def teste_proporcoes(conv_a, n_a, conv_b, n_b, confianca=0.95):
-    """Teste z bicaudal de B contra A. O teste usa a proporção combinada (sob
-    H0 as duas são iguais); o intervalo usa a variância de cada grupo."""
+def two_proportion_test(conv_a, n_a, conv_b, n_b, confidence=0.95):
+    """Two-sided z test of B against A. The test uses the pooled proportion
+    (under H0 both are equal); the interval uses each group's variance."""
     pa, pb = conv_a / n_a, conv_b / n_b
     p = (conv_a + conv_b) / (n_a + n_b)
     z = (pb - pa) / np.sqrt(p * (1 - p) * (1 / n_a + 1 / n_b))
-    erro = np.sqrt(pa * (1 - pa) / n_a + pb * (1 - pb) / n_b)
-    q = stats.norm.ppf(0.5 + confianca / 2)
-    return {'taxa A': pa, 'taxa B': pb, 'diferença': pb - pa, 'z': z,
-            'p-valor': 2 * stats.norm.sf(abs(z)),
-            'IC inferior': pb - pa - q * erro, 'IC superior': pb - pa + q * erro}
+    se = np.sqrt(pa * (1 - pa) / n_a + pb * (1 - pb) / n_b)
+    q = stats.norm.ppf(0.5 + confidence / 2)
+    return {'rate A': pa, 'rate B': pb, 'difference': pb - pa, 'z': z,
+            'p-value': 2 * stats.norm.sf(abs(z)),
+            'CI lower': pb - pa - q * se, 'CI upper': pb - pa + q * se}
 
 
-def tamanho_amostra(p_base, efeito, alfa=0.05, poder=0.8):
-    """Usuários por grupo para detectar uma diferença absoluta `efeito` sobre a
-    taxa `p_base`, num teste bicaudal."""
-    p1, p2 = p_base, p_base + efeito
-    media = (p1 + p2) / 2
-    za, zb = stats.norm.ppf(1 - alfa / 2), stats.norm.ppf(poder)
-    n = (za * np.sqrt(2 * media * (1 - media)) + zb * np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / efeito ** 2
+def sample_size(base_rate, effect, alpha=0.05, power=0.8):
+    """Users per group needed to detect an absolute difference `effect` over
+    the rate `base_rate`, in a two-sided test."""
+    p1, p2 = base_rate, base_rate + effect
+    mean = (p1 + p2) / 2
+    za, zb = stats.norm.ppf(1 - alpha / 2), stats.norm.ppf(power)
+    n = (za * np.sqrt(2 * mean * (1 - mean)) + zb * np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / effect ** 2
     return int(np.ceil(n))
 
 
-def efeito_minimo(p_base, n_por_grupo, alfa=0.05, poder=0.8):
-    """Menor diferença absoluta que o teste detecta com o poder pedido
-    (aproximação com a variância da taxa base nos dois grupos)."""
-    za, zb = stats.norm.ppf(1 - alfa / 2), stats.norm.ppf(poder)
-    return (za + zb) * np.sqrt(2 * p_base * (1 - p_base) / n_por_grupo)
+def min_detectable_effect(base_rate, n_per_group, alpha=0.05, power=0.8):
+    """Smallest absolute difference the test detects with the requested power
+    (approximation using the base rate variance in both groups)."""
+    za, zb = stats.norm.ppf(1 - alpha / 2), stats.norm.ppf(power)
+    return (za + zb) * np.sqrt(2 * base_rate * (1 - base_rate) / n_per_group)
 
 
-def divisao_desbalanceada(n_a, n_b, proporcao_a=0.5):
-    """p-valor do qui-quadrado da divisão entre os grupos contra a planejada
-    (sample ratio mismatch). Valor baixo indica problema na sorteio."""
+def sample_ratio_mismatch(n_a, n_b, share_a=0.5):
+    """Chi-square p-value of the split between the groups against the planned
+    one (sample ratio mismatch). A low value points to a problem in the
+    randomization."""
     total = n_a + n_b
-    return stats.chisquare([n_a, n_b], [total * proporcao_a, total * (1 - proporcao_a)]).pvalue
+    return stats.chisquare([n_a, n_b], [total * share_a, total * (1 - share_a)]).pvalue
 
 
-def simular_espiadas(p, usuarios_por_dia, dias, repeticoes=2000, alfa=0.05, semente=0):
-    """Teste A/A (as duas versões iguais): fração de experimentos que dão
-    'significativo' olhando só no último dia e olhando todo dia e parando no
-    primeiro p-valor abaixo de alfa."""
-    rng = np.random.default_rng(semente)
-    conv = rng.binomial(usuarios_por_dia, p, size=(repeticoes, 2, dias)).cumsum(axis=2)
-    n = usuarios_por_dia * np.arange(1, dias + 1)
+def simulate_peeking(p, users_per_day, days, reps=2000, alpha=0.05, seed=0):
+    """A/A test (both versions identical): share of experiments that come out
+    'significant' when looking only on the last day, and when looking every
+    day and stopping at the first p-value below alpha."""
+    rng = np.random.default_rng(seed)
+    conv = rng.binomial(users_per_day, p, size=(reps, 2, days)).cumsum(axis=2)
+    n = users_per_day * np.arange(1, days + 1)
     pa, pb = conv[:, 0] / n, conv[:, 1] / n
     pc = (pa + pb) / 2
     z = (pb - pa) / np.sqrt(pc * (1 - pc) * 2 / n)
-    p_valores = 2 * stats.norm.sf(np.abs(z))
-    return {'só no fim': (p_valores[:, -1] < alfa).mean(),
-            'todo dia': (p_valores < alfa).any(axis=1).mean()}
+    p_values = 2 * stats.norm.sf(np.abs(z))
+    return {'last day only': (p_values[:, -1] < alpha).mean(),
+            'every day': (p_values < alpha).any(axis=1).mean()}

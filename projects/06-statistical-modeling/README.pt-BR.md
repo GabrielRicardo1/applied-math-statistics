@@ -1,5 +1,7 @@
 # Modelagem estatística com statsmodels
 
+[English](README.md) · **Português**
+
 O que os coeficientes de uma regressão dizem, e com quanta confiança, numa base de expectativa de vida e na exposição de ações brasileiras ao dólar?
 
 O projeto tem duas partes: a regressão de expectativa de vida do material, examinada de perto, e a mesma ferramenta aplicada a ações brasileiras.
@@ -17,7 +19,7 @@ O material limpa a base, remove outliers pela regra do IQR, cria um atributo de 
 
 Com efeitos fixos por país, que comparam cada país com ele mesmo ao longo dos anos, sobram HIV, vacinação e escolaridade. A figura usa a base sem o filtro de IQR (2.562 linhas, 171 países), e nela, na comparação entre países, a magreza ainda é significativa a 5% (t = -2,16):
 
-![Entre e dentro dos países](figuras/entre-e-dentro.png)
+![Entre e dentro dos países](figures/between-and-within.png)
 
 ## Parte 2: ações contra o Ibovespa e o dólar
 
@@ -27,30 +29,30 @@ $$r_{\text{ação}} = \alpha + \beta_{\text{ibov}}\, r_{\text{ibov}} + \beta_{\t
 
 Os dados são os preços ajustados de 81 ações, o Ibovespa e o dólar PTAX de dezembro de 2019 a novembro de 2026, organizados no meu projeto [Lastro](https://gabrielricardo1.github.io/lastro/) a partir do COTAHIST da B3 e do Banco Central.
 
-![Sensibilidade ao dólar](figuras/sensibilidade-dolar.png)
+![Sensibilidade ao dólar](figures/dollar-sensitivity.png)
 
 Suzano e Klabin, que vendem celulose em dólar, sobem cerca de 1% e 0,8% para cada 1% de alta do dólar na semana. Educação, construção, shoppings e concessões caem. Por setor, só materiais básicos e consumo não cíclico (puxado pelos frigoríficos) têm mediana positiva.
 
 A regressão usa retornos semanais porque a PTAX é fixada por volta das 13h e a bolsa fecha às 17h. Com dados diários, a sensibilidade sai menor em módulo em três de cada quatro ações (mediana da razão de 0,63), porque o dólar foi medido no horário errado:
 
-![Diário contra semanal](figuras/diario-x-semanal.png)
+![Diário contra semanal](figures/daily-vs-weekly.png)
 
 ## Arquivos
 
 | arquivo | conteúdo |
 |---|---|
-| [modelagem-estatistica.ipynb](modelagem-estatistica.ipynb) | a regressão do material revisada, mais a parte de mercado |
-| [diagnostico.py](diagnostico.py) | filtro de IQR, valores fora da escala do país, VIF e regressão no Ibovespa e no dólar com erro-padrão de Newey-West |
-| [mercado.py](mercado.py) | baixa e prepara os preços do site do Lastro |
-| [test_diagnostico.py](test_diagnostico.py) | testes (filtro igual ao do curso, detecção de dígito perdido, recuperação de betas conhecidos, VIF contra o statsmodels) |
-| `dados/` | a base do curso e os preços usados no notebook |
+| [statistical-modeling.ipynb](statistical-modeling.ipynb) | a regressão do material revisada, mais a parte de mercado |
+| [diagnostics.py](diagnostics.py) | filtro de IQR, valores fora da escala do país, VIF e regressão no Ibovespa e no dólar com erro-padrão de Newey-West |
+| [market.py](market.py) | baixa e prepara os preços do site do Lastro |
+| [test_diagnostics.py](test_diagnostics.py) | testes (filtro igual ao do curso, detecção de dígito perdido, recuperação de betas conhecidos, VIF contra o statsmodels) |
+| `data/` | a base do curso e os preços usados no notebook |
 
 ## Como rodar
 
 ```
 pip install -r ../../requirements.txt
 python -m pytest
-python mercado.py   # atualiza os preços a partir do site do Lastro
+python market.py   # atualiza os preços a partir do site do Lastro
 ```
 
 Projeto 6 do curso Matemática e Estatística Aplicada, da Data Science Academy.

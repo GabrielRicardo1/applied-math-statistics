@@ -1,18 +1,16 @@
-# Transposta: linhas viram colunas. (m x n) vira (n x m)
+# Transpose: rows become columns. (m x n) becomes (n x m)
 import numpy as np
 
 
-def ler_matriz():
-    print("Digite as linhas separadas por ponto e vírgula, números separados por espaço.")
-    print("Exemplo: 1 2 3; 4 5 6   (Enter vazio usa o exemplo)")
-    texto = input("> ").strip() or "1 2 3; 4 5 6"
-    return [[float(x) for x in linha.split()] for linha in texto.split(";")]
+def parse_matrix(text):
+    # rows separated by semicolons, numbers separated by spaces: "1 2 3; 4 5 6"
+    return [[float(x) for x in row.split()] for row in text.split(";")]
 
 
-def transpor(M):
-    return [list(coluna) for coluna in zip(*M)]
+def transpose(M):
+    return [list(column) for column in zip(*M)]
 
 
-M = ler_matriz()
-print("sem NumPy:", transpor(M))
-print("com NumPy:\n", np.array(M).T)
+M = parse_matrix("1 2 3; 4 5 6")
+print("without NumPy:", transpose(M))
+print("with NumPy:\n", np.array(M).T)

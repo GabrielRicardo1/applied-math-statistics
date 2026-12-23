@@ -1,5 +1,5 @@
 {
-  "pesos": [
+  "weights": [
     0.3236910165413788,
     0.15702157894255045,
     0.2840297401747624,
@@ -50,11 +50,11 @@
     0.4018363627323555
   ],
   "bias": -0.3659330143292866,
-  "taxa_aprendizado": 0.5,
-  "iteracoes": 5000,
-  "regularizacao": 0.01,
-  "preparo": {
-    "numericas": [
+  "learning_rate": 0.5,
+  "iterations": 5000,
+  "regularization": 0.01,
+  "preprocessing": {
+    "numeric": [
       "duration",
       "credit_amount",
       "installment_commitment",
@@ -63,7 +63,7 @@
       "existing_credits",
       "num_dependents"
     ],
-    "colunas": [
+    "columns": [
       "duration",
       "credit_amount",
       "installment_commitment",
@@ -113,7 +113,7 @@
       "own_telephone_yes",
       "foreign_worker_yes"
     ],
-    "media": {
+    "mean": {
       "duration": 20.768571428571427,
       "credit_amount": 3200.8728571428574,
       "installment_commitment": 2.9385714285714286,
@@ -122,7 +122,7 @@
       "existing_credits": 1.4028571428571428,
       "num_dependents": 1.1585714285714286
     },
-    "desvio": {
+    "std": {
       "duration": 11.954228694209819,
       "credit_amount": 2673.03068596685,
       "installment_commitment": 1.1227253648590823,
@@ -132,5 +132,5 @@
       "num_dependents": 0.3652759650076157
     }
   },
-  "limiar": 0.16666666666666666
+  "threshold": 0.16666666666666666
 }

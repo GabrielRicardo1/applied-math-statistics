@@ -6,16 +6,16 @@ M = np.array([[1, 0, 2, -1],
               [1, 0, 5, 0]])
 
 det = np.linalg.det(M)
-print("determinante:", round(det, 6))
+print("determinant:", round(det, 6))
 
 if np.isclose(det, 0):
-    print("matriz singular, não tem inversa")
+    print("singular matrix, no inverse")
 else:
     inv = np.linalg.inv(M)
     print(inv.round(4))
-    print("M @ inv é a identidade?", np.allclose(M @ inv, np.eye(4)))
+    print("is M @ inv the identity?", np.allclose(M @ inv, np.eye(4)))
 
-# Na prática quase nunca se calcula a inversa para resolver M x = b.
-# np.linalg.solve resolve o sistema direto, mais rápido e com menos erro numérico.
+# In practice the inverse is almost never computed to solve M x = b.
+# np.linalg.solve solves the system directly, faster and with less numerical error.
 b = np.array([1, 2, 3, 4])
 print(np.linalg.solve(M, b), inv @ b)

@@ -1,7 +1,7 @@
-"""Monta a curva de juros prefixada em prazos fixos a partir dos dados públicos do Tesouro Direto.
+"""Builds the fixed-rate (prefixado) yield curve at constant maturities from Tesouro Direto public data.
 
-Uso:
-    python curva_juros.py            baixa o histórico e grava dados/curva_prefixada.csv
+Usage:
+    python yield_curve.py            downloads the history and writes data/fixed_rate_curve.csv
 """
 import urllib.request
 from pathlib import Path
@@ -11,36 +11,37 @@ import pandas as pd
 
 URL = ('https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/'
        'resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/PrecoTaxaTesouroDireto.csv')
-PASTA = Path(__file__).parent / 'dados'
-PRAZOS = [1, 2, 3, 4, 5, 7, 9]   # anos
-TITULOS = ['Tesouro Prefixado', 'Tesouro Prefixado com Juros Semestrais']
+DATA_DIR = Path(__file__).parent / 'data'
+MATURITIES = [1, 2, 3, 4, 5, 7, 9]   # years
+BONDS = ['Tesouro Prefixado', 'Tesouro Prefixado com Juros Semestrais']
 
 
-def baixar(destino=PASTA / 'PrecoTaxaTesouroDireto.csv'):
-    if not destino.exists():
-        urllib.request.urlretrieve(URL, destino)
-    return destino
+def download(destination=DATA_DIR / 'PrecoTaxaTesouroDireto.csv'):
+    if not destination.exists():
+        urllib.request.urlretrieve(URL, destination)
+    return destination
 
 
-def montar_curva(arquivo):
-    df = pd.read_csv(arquivo, sep=';', decimal=',')
-    df = df[df['Tipo Titulo'].isin(TITULOS)].copy()
+def build_curve(file):
+    df = pd.read_csv(file, sep=';', decimal=',')
+    df = df[df['Tipo Titulo'].isin(BONDS)].copy()
+    # 'data' (date) and the '1a', '2a', ... columns (1 year, 2 years) are the CSV schema the notebook reads
     df['data'] = pd.to_datetime(df['Data Base'], dayfirst=True)
-    df['prazo'] = (pd.to_datetime(df['Data Vencimento'], dayfirst=True) - df['data']).dt.days / 365.25
-    df = df[(df['prazo'] > 0.05) & (df['Taxa Compra Manha'] > 0)]
+    df['maturity'] = (pd.to_datetime(df['Data Vencimento'], dayfirst=True) - df['data']).dt.days / 365.25
+    df = df[(df['maturity'] > 0.05) & (df['Taxa Compra Manha'] > 0)]
 
-    linhas = {}
-    for dia, grupo in df.groupby('data'):
-        grupo = grupo.sort_values('prazo')
-        # só dias com títulos cobrindo de 1 a 9 anos: interpolar sim, extrapolar não
-        if grupo['prazo'].min() <= PRAZOS[0] and grupo['prazo'].max() >= PRAZOS[-1]:
-            linhas[dia] = np.interp(PRAZOS, grupo['prazo'], grupo['Taxa Compra Manha'])
-    curva = pd.DataFrame.from_dict(linhas, orient='index', columns=[f'{p}a' for p in PRAZOS])
-    curva.index.name = 'data'
-    return curva.sort_index()
+    rows = {}
+    for day, group in df.groupby('data'):
+        group = group.sort_values('maturity')
+        # only days with bonds covering 1 to 9 years: interpolate yes, extrapolate no
+        if group['maturity'].min() <= MATURITIES[0] and group['maturity'].max() >= MATURITIES[-1]:
+            rows[day] = np.interp(MATURITIES, group['maturity'], group['Taxa Compra Manha'])
+    curve = pd.DataFrame.from_dict(rows, orient='index', columns=[f'{m}a' for m in MATURITIES])
+    curve.index.name = 'data'
+    return curve.sort_index()
 
 
 if __name__ == '__main__':
-    curva = montar_curva(baixar())
-    curva.to_csv(PASTA / 'curva_prefixada.csv', float_format='%.4f')
-    print(f'{len(curva)} dias, de {curva.index.min():%d/%m/%Y} a {curva.index.max():%d/%m/%Y}')
+    curve = build_curve(download())
+    curve.to_csv(DATA_DIR / 'fixed_rate_curve.csv', float_format='%.4f')
+    print(f'{len(curve)} days, from {curve.index.min():%Y-%m-%d} to {curve.index.max():%Y-%m-%d}')

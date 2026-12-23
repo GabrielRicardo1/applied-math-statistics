@@ -4,48 +4,48 @@ import pytest
 from scipy import sparse
 from sklearn.metrics.pairwise import cosine_similarity
 
-import recomendador as rec
+import recommender as rec
 
 
 @pytest.fixture(scope='module')
-def modelo():
-    return rec.Recomendador().ajustar(rec.carregar())
+def model():
+    return rec.Recommender().fit(rec.load())
 
 
-def test_cosseno_igual_ao_sklearn():
+def test_cosine_matches_sklearn():
     A = np.random.default_rng(0).integers(0, 3, (50, 20)).astype(float)
-    A[3] = 0   # linha nula não pode virar divisão por zero
+    A[3] = 0   # an all-zero row must not turn into a division by zero
     X = sparse.csr_matrix(A)
-    Xu = rec.normalizar_linhas(X)
+    Xu = rec.normalize_rows(X)
     assert np.allclose((Xu @ Xu.T).toarray(), cosine_similarity(X))
 
 
-def test_stop_words_saem_antes_do_stemming():
-    assert rec.palavras('This was because of his family') == ['famili']
+def test_stop_words_removed_before_stemming():
+    assert rec.words('This was because of his family') == ['famili']
 
 
-def test_base_sem_titulos_misturados():
-    df = rec.carregar()
+def test_dataset_without_mixed_up_titles():
+    df = rec.load()
     assert df['movie_id'].is_unique
     assert len(df) == 4800
     assert df.index.equals(pd.RangeIndex(len(df)))
 
 
-def test_filme_depois_das_linhas_removidas(modelo):
-    # no código original o rótulo do índice apontava para Flashdance
-    assert 'The Godfather: Part II' in modelo.recomendar('The Godfather')['title'].values
+def test_movie_after_the_dropped_rows(model):
+    # in the original code the index label pointed to Flashdance
+    assert 'The Godfather: Part II' in model.recommend('The Godfather')['title'].values
 
 
-def test_nao_recomenda_o_proprio_filme(modelo):
-    assert 'Avatar' not in modelo.recomendar('Avatar', n=10)['title'].values
+def test_does_not_recommend_the_movie_itself(model):
+    assert 'Avatar' not in model.recommend('Avatar', n=10)['title'].values
 
 
-def test_titulo_repetido_pede_ano(modelo):
+def test_repeated_title_asks_for_year(model):
     with pytest.raises(LookupError, match='1989'):
-        modelo.recomendar('Batman')
-    assert len(modelo.recomendar('Batman', ano=1966)) == 5
+        model.recommend('Batman')
+    assert len(model.recommend('Batman', year=1966)) == 5
 
 
-def test_sugere_titulo_parecido(modelo):
+def test_suggests_similar_title(model):
     with pytest.raises(LookupError, match='Toy Story'):
-        modelo.recomendar('Toy Storyy')
+        model.recommend('Toy Storyy')

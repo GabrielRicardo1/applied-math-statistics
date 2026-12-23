@@ -1,5 +1,5 @@
-# Roda os testes de todos os projetos. O torch vem da versão só de CPU,
-# que é bem menor que a padrão e basta para o projeto 4.
+# Runs the tests of every project. torch comes from the CPU-only build,
+# which is much smaller than the default one and is enough for project 4.
 name: testes
 
 on:

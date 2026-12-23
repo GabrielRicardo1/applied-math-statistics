@@ -1,7 +1,7 @@
-"""Preparo da base German Credit e previsão com o modelo salvo.
+"""Preprocessing of the German Credit dataset and scoring with the saved model.
 
-Uso no terminal:
-    python credito.py exemplos/novos_pedidos.csv
+Command line:
+    python credit.py examples/new_applications.csv
 """
 import argparse
 from pathlib import Path
@@ -9,56 +9,56 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from neuronio import Neuronio
+from neuron import Neuron
 
-PASTA = Path(__file__).parent
-MODELO = PASTA / 'modelo' / 'credito.json'
+PROJECT_DIR = Path(__file__).parent
+MODEL_PATH = PROJECT_DIR / 'model' / 'credit.json'
 
 
-def carregar_base():
-    df = pd.read_csv(PASTA / 'dados' / 'credit-g.csv')
-    y = (df.pop('class') == 'bad').astype(int).to_numpy()   # 1 = mau pagador
+def load_dataset():
+    df = pd.read_csv(PROJECT_DIR / 'data' / 'credit-g.csv')
+    y = (df.pop('class') == 'bad').astype(int).to_numpy()   # 1 = bad payer
     return df, y
 
 
-def ajustar_preparo(df_treino):
-    """Guarda tudo que o preparo aprende com o treino: colunas do one-hot, médias e desvios."""
-    numericas = df_treino.select_dtypes('number').columns.tolist()
-    colunas = _one_hot(df_treino, drop_first=True).columns.tolist()
-    return {'numericas': numericas, 'colunas': colunas,
-            'media': df_treino[numericas].mean().to_dict(),
-            'desvio': df_treino[numericas].std(ddof=0).to_dict()}
+def fit_preprocessing(df_train):
+    """Stores everything the preprocessing learns from the training set: one-hot columns, means and standard deviations."""
+    numeric = df_train.select_dtypes('number').columns.tolist()
+    columns = _one_hot(df_train, drop_first=True).columns.tolist()
+    return {'numeric': numeric, 'columns': columns,
+            'mean': df_train[numeric].mean().to_dict(),
+            'std': df_train[numeric].std(ddof=0).to_dict()}
 
 
-def aplicar_preparo(df, preparo):
-    # one-hot completo e depois só as colunas do treino. Com drop_first aqui, o pandas tiraria a
-    # primeira categoria presente no lote, que num lote pequeno não é a mesma tirada no treino.
-    X = _one_hot(df).reindex(columns=preparo['colunas'], fill_value=0.0)
-    for c in preparo['numericas']:
-        X[c] = (X[c] - preparo['media'][c]) / preparo['desvio'][c]
+def apply_preprocessing(df, prep):
+    # full one-hot, then keep only the training columns. With drop_first here, pandas would drop the
+    # first category present in the batch, which in a small batch is not the one dropped in training.
+    X = _one_hot(df).reindex(columns=prep['columns'], fill_value=0.0)
+    for c in prep['numeric']:
+        X[c] = (X[c] - prep['mean'][c]) / prep['std'][c]
     return X.to_numpy(dtype=float)
 
 
 def _one_hot(df, drop_first=False):
-    categoricas = df.select_dtypes(exclude='number').columns
-    return pd.get_dummies(df, columns=categoricas, drop_first=drop_first, dtype=float)
+    categorical = df.select_dtypes(exclude='number').columns
+    return pd.get_dummies(df, columns=categorical, drop_first=drop_first, dtype=float)
 
 
-def prever(df, caminho=MODELO):
-    modelo, extras = Neuronio.carregar(caminho)
-    p = modelo.predict_proba(aplicar_preparo(df, extras['preparo']))
+def predict(df, path=MODEL_PATH):
+    model, extras = Neuron.load(path)
+    p = model.predict_proba(apply_preprocessing(df, extras['preprocessing']))
     return pd.DataFrame({
-        'prob_mau_pagador': p.round(3),
-        'decisao': np.where(p >= extras['limiar'], 'recusar', 'aprovar'),
+        'prob_bad': p.round(3),
+        'decision': np.where(p >= extras['threshold'], 'reject', 'approve'),
     }, index=df.index)
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Classifica pedidos de crédito com o modelo treinado no notebook.')
-    parser.add_argument('arquivo', help='CSV com as mesmas colunas da base German Credit, sem a coluna class')
+    parser = argparse.ArgumentParser(description='Scores credit applications with the model trained in the notebook.')
+    parser.add_argument('file', help='CSV with the same columns as the German Credit dataset, without the class column')
     args = parser.parse_args()
-    pedidos = pd.read_csv(args.arquivo).drop(columns='class', errors='ignore')
-    print(pd.concat([pedidos[['purpose', 'credit_amount', 'duration']], prever(pedidos)], axis=1).to_string())
+    applications = pd.read_csv(args.file).drop(columns='class', errors='ignore')
+    print(pd.concat([applications[['purpose', 'credit_amount', 'duration']], predict(applications)], axis=1).to_string())
 
 
 if __name__ == '__main__':

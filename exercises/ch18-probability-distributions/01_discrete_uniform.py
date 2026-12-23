@@ -1,22 +1,22 @@
-# Uma análise gratuita por mês, sorteada entre 5 setores com a mesma chance.
-# "Probabilidade de cada setor ser escolhido ao longo de um ano" admite três leituras,
-# e calculo as três.
+# One free analysis per month, drawn among 5 sectors with equal chance.
+# "Probability of each sector being chosen over a year" has three readings,
+# and I compute all three.
 import numpy as np
 from scipy.stats import binom
 
-setores = ['tecnologia', 'saúde', 'finanças', 'energia', 'varejo']
-p = 1 / len(setores)
-meses = 12
+sectors = ['technology', 'healthcare', 'finance', 'energy', 'retail']
+p = 1 / len(sectors)
+months = 12
 
-print(f"em um mês qualquer: {p:.0%} para cada setor")
-print(f"vezes esperadas no ano: {meses * p:.1f} para cada setor")
-print(f"chance de ser escolhido pelo menos uma vez no ano: {1 - (1 - p) ** meses:.2%}")
+print(f"in any given month: {p:.0%} for each sector")
+print(f"expected times in the year: {months * p:.1f} for each sector")
+print(f"chance of being chosen at least once in the year: {1 - (1 - p) ** months:.2%}")
 
-# O número de vezes que um setor sai no ano é binomial(12, 1/5)
+# The number of times a sector is drawn in the year is binomial(12, 1/5)
 for k in range(6):
-    print(f"  sair exatamente {k} vezes: {binom.pmf(k, meses, p):.2%}")
+    print(f"  drawn exactly {k} times: {binom.pmf(k, months, p):.2%}")
 
-# Conferência por simulação
+# Check by simulation
 rng = np.random.default_rng(0)
-anos = rng.integers(0, len(setores), size=(100_000, meses))
-print("simulação, pelo menos uma vez:", (anos == 0).any(axis=1).mean())
+years = rng.integers(0, len(sectors), size=(100_000, months))
+print("simulation, at least once:", (years == 0).any(axis=1).mean())

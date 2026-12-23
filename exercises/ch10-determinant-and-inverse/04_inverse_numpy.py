@@ -1,26 +1,26 @@
-# Inversa 3x3 com NumPy, tratando o caso de matriz singular
+# 3x3 inverse with NumPy, handling the singular case
 import numpy as np
 
 
-def inverter(M):
+def invert(M):
     try:
         return np.linalg.inv(M)
     except np.linalg.LinAlgError:
-        print("matriz singular, não tem inversa")
+        print("singular matrix, no inverse")
         return None
 
 
 M = np.array([[1, 2, 3],
               [0, 1, 4],
               [5, 6, 0]])
-inv = inverter(M)
+inv = invert(M)
 print(inv)
 print(np.allclose(M @ inv, np.eye(3)))
 
-inverter(np.array([[1, 1], [2, 2]]))
+invert(np.array([[1, 1], [2, 2]]))
 
-# Quase singular: tem inversa, mas qualquer erro pequeno nos dados vira um erro enorme no resultado.
-# O número de condição mede isso.
+# Nearly singular: the inverse exists, but any small error in the data becomes a huge error in the result.
+# The condition number measures this.
 Q = np.array([[1, 1], [1, 1 + 1e-10]])
-print("condição:", np.linalg.cond(Q))
-print(inverter(Q))
+print("condition number:", np.linalg.cond(Q))
+print(invert(Q))
