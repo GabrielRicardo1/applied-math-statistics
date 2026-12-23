@@ -1,14 +1,16 @@
 # Regressão não paramétrica com LOWESS
 
-Projeto 9 do curso. O LOWESS desenha a curva a partir dos dados: para cada ponto, ajusta uma reta só com os vizinhos, com peso maior para os mais próximos, e depois repete reduzindo o peso dos pontos com resíduo grande. Escrevi o algoritmo à mão em `suavizacao.py`, e ele bate com o do statsmodels até a 14ª casa decimal.
+Que forma tem uma relação quando não se impõe nenhuma curva antes de olhar os dados?
+
+O LOWESS desenha a curva a partir dos dados: para cada ponto, ajusta uma reta só com os vizinhos, com peso maior para os mais próximos, e depois repete reduzindo o peso dos pontos com resíduo grande. Escrevi o algoritmo à mão em `suavizacao.py`, e ele bate com o do statsmodels até a 13ª casa decimal.
 
 ## Parte 1: o exemplo do curso
 
 O material chama o exemplo de "análise de sentimento em avaliações de usuários", mas não há texto nem avaliação: os dados são uma senoide com ruído gerada no próprio notebook. Isso acabou sendo útil, porque a curva verdadeira é conhecida e dá para medir o quanto cada escolha acerta.
 
-- **A largura da janela foi escolhida no olho.** Com frac de 0,1, a curva segue o ruído (erro de 0,77 contra a curva verdadeira). A validação cruzada escolhe 0,3, com erro de 0,66.
-- **O KS com média e desvio tirados da própria amostra quase nunca rejeita.** Em simulação, numa amostra que vem de uma t com 4 graus de liberdade, ele rejeita a normalidade em 6,8% das vezes; o teste de Lilliefors, feito para esse caso, rejeita em 47%.
-- **O `np.interp` não extrapola.** A "previsão" para o dia 105 é 4,04, exatamente o valor ajustado no dia 100; a curva verdadeira está em 2,36.
+- A largura da janela foi escolhida no olho. Com frac de 0,1, a curva segue o ruído (erro de 0,77 contra a curva verdadeira). A validação cruzada escolhe 0,3, com erro de 0,66.
+- O KS com média e desvio tirados da própria amostra quase nunca rejeita. Em simulação, numa amostra que vem de uma t com 4 graus de liberdade, ele rejeita a normalidade em 6,8% das vezes; o teste de Lilliefors, feito para esse caso, rejeita em 47%.
+- O `np.interp` não extrapola. A "previsão" para o dia 105 é 4,04, exatamente o valor ajustado no dia 100; a curva verdadeira está em 2,36.
 
   ![Janela e extrapolação](figuras/janela-e-extrapolacao.png)
 
@@ -24,15 +26,12 @@ Depois de um dia parado, a volatilidade anualizada esperada para o dia seguinte 
 
 | arquivo | conteúdo |
 |---|---|
-| [regressao-nao-parametrica.ipynb](regressao-nao-parametrica.ipynb) | o projeto passo a passo, na ordem das aulas, mais a parte do BOVA11 |
+| [regressao-nao-parametrica.ipynb](regressao-nao-parametrica.ipynb) | o exemplo do curso, a escolha da janela e a curva do BOVA11 |
 | [suavizacao.py](suavizacao.py) | LOWESS à mão (pesos tricúbicos, iterações robustas, avaliação fora dos pontos) e validação cruzada da janela |
 | [test_suavizacao.py](test_suavizacao.py) | testes (igual ao statsmodels em várias janelas e iterações, robustez a outlier, validação escolhendo janela intermediária) |
 
 Os preços do BOVA11 vêm do [projeto 4](../04-transformer-series-temporais/).
 
-## Como rodar
+Para abrir o notebook, use o ambiente descrito no [README principal](../../README.md#como-rodar); `python -m pytest` nesta pasta roda os testes.
 
-```
-pip install -r ../../requirements.txt
-python -m pytest
-```
+Projeto 9 do curso Matemática e Estatística Aplicada, da Data Science Academy.

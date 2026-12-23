@@ -1,6 +1,8 @@
 # Transformer para séries temporais
 
-Projeto 4 do curso. A arquitetura Transformer escrita em PyTorch peça por peça (codificação posicional, atenção por produto escalar, várias cabeças e a camada do encoder), conferida contra a implementação do próprio PyTorch nos testes, e usada em duas séries: a série sintética do curso e a volatilidade diária do BOVA11.
+Um Transformer prevê uma série temporal melhor que modelos simples, na série sintética do curso e na volatilidade diária do BOVA11?
+
+A arquitetura está escrita em PyTorch peça por peça (codificação posicional, atenção por produto escalar, várias cabeças e a camada do encoder) e conferida contra a implementação do próprio PyTorch nos testes.
 
 ## Parte 1: a série do curso
 
@@ -8,15 +10,15 @@ A série do material é uma soma de senos com ruído. O curso treina um Transfor
 
 ![Comparação na série sintética](figuras/comparacao-sintetica.png)
 
-- **Uma regressão linear chega ao piso do ruído.** Uma soma de senos obedece exatamente a uma recorrência linear, então 51 coeficientes bastam. O RMSE fica em 0,103 com ruído de 0,1.
-- **O Transformer do curso empata com repetir o último valor.** Tem 275 mil parâmetros por causa do `dim_feedforward` padrão de 2.048. Com 64, fica 16 vezes menor e erra menos, mas continua atrás de repetir o ciclo anterior.
-- **A previsão de 200 passos tinha dois erros.** A função do material usa o modelo global em vez do que recebe e começa de uma janela que termina um ponto antes do fim da série. Corrigido, o Transformer se perde depois do primeiro ciclo, e o modelo linear acompanha a série até o fim:
+- Uma regressão linear chega ao piso do ruído. Uma soma de senos obedece exatamente a uma recorrência linear, então 51 coeficientes bastam: o RMSE fica em 0,103 com ruído de 0,1.
+- O Transformer do curso empata com repetir o último valor. Tem 275 mil parâmetros por causa do `dim_feedforward` padrão de 2.048. Com 64, fica 16 vezes menor e erra menos, mas continua atrás de repetir o ciclo anterior.
+- A função de previsão de 200 passos do material usa o modelo global em vez do que recebe e começa de uma janela que termina um ponto antes do fim da série. Corrigida, ela mostra o Transformer se perdendo depois do primeiro ciclo, enquanto o modelo linear acompanha a série até o fim:
 
 ![Previsão de 200 passos](figuras/previsao-200-passos.png)
 
 ## Parte 2: volatilidade do BOVA11
 
-Retornos diários quase não têm memória, mas a volatilidade tem: ela vem em ondas que duram meses. Prever a volatilidade de amanhã é um problema real de risco, e tem uma referência difícil de bater, o modelo **HAR** (Corsi, 2009), uma regressão do log da volatilidade nas médias do último dia, da última semana e do último mês.
+Retornos diários quase não têm memória, mas a volatilidade tem: ela vem em ondas que duram meses. Prever a volatilidade de amanhã é um problema real de risco, e tem uma referência difícil de bater, o modelo HAR (Corsi, 2009), uma regressão do log da volatilidade nas médias do último dia, da última semana e do último mês.
 
 ![Memória da volatilidade](figuras/memoria-volatilidade.png)
 
@@ -29,9 +31,11 @@ A volatilidade diária é estimada pela amplitude entre a máxima e a mínima (P
 | HAR, 4 coeficientes | 0,805 | 0,376 | 0,13 |
 | Transformer, média de 5 sementes | 0,802 | 0,407 | 0,13 |
 
-O teste de Diebold-Mariano não vê diferença entre o Transformer e o HAR no erro quadrático (p-valor de 0,79). Na QLIKE, que pune mais subestimar o risco, o Transformer fica pior (p-valor de 0,12): a previsão dele é mais suave e chega atrasada nos picos.
+O teste de Diebold-Mariano não vê diferença entre o Transformer e o HAR no erro quadrático (p-valor de 0,79). Na QLIKE, que pune mais subestimar o risco, o Transformer fica pior na média, sem significância (p = 0,12): a previsão dele é mais suave e chega atrasada nos picos.
 
 ![Volatilidade no teste](figuras/volatilidade-teste.png)
+
+No gráfico, as três séries (volatilidade realizada, HAR e Transformer) são médias móveis de 21 pregões, para a diferença de ritmo aparecer acima do ruído diário.
 
 ## Previsão para o próximo pregão
 
@@ -46,7 +50,7 @@ python prever_volatilidade.py --atualizar  # baixa as cotações mais recentes d
 
 | arquivo | conteúdo |
 |---|---|
-| [transformer-series-temporais.ipynb](transformer-series-temporais.ipynb) | o projeto passo a passo, na ordem das aulas, mais a parte de volatilidade |
+| [transformer-series-temporais.ipynb](transformer-series-temporais.ipynb) | a série do curso e a parte de volatilidade, com todos os gráficos |
 | [transformer.py](transformer.py) | codificação posicional, atenção, várias cabeças, encoder, janelas, treino com parada antecipada, previsão recursiva |
 | [volatilidade.py](volatilidade.py) | cotações do Lastro, volatilidade de Parkinson, HAR, EWMA e QLIKE |
 | [prever_volatilidade.py](prever_volatilidade.py) | previsão do próximo pregão com o modelo salvo |
@@ -58,3 +62,5 @@ python prever_volatilidade.py --atualizar  # baixa as cotações mais recentes d
 pip install -r ../../requirements.txt
 python -m pytest
 ```
+
+Projeto 4 do curso Matemática e Estatística Aplicada, da Data Science Academy.

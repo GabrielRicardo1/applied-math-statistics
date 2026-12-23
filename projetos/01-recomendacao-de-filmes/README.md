@@ -1,6 +1,6 @@
 # Recomendação de filmes com vetores
 
-Projeto 1 do curso. Um sistema que recomenda filmes parecidos com um filme escolhido usando só o conteúdo dele: sinopse, gêneros, palavras-chave, os três atores principais e o diretor.
+Quão bem dá para recomendar filmes parecidos com um filme escolhido usando só o conteúdo dele: sinopse, gêneros, palavras-chave, os três atores principais e o diretor?
 
 Cada filme vira um vetor de contagem de termos num espaço de 5.000 dimensões, e os recomendados são os vetores com menor ângulo em relação ao filme escolhido (similaridade de cosseno).
 
@@ -14,13 +14,13 @@ $ python recomendador.py "The Godfather"
 Amidst the Devil's Wings 2014         0.253
 ```
 
-## O que mudei em relação ao material do curso
+## Problemas no código do curso
 
 Seguindo o roteiro das aulas, encontrei três problemas no código original:
 
-1. **Junção pela coluna de título.** Há títulos repetidos na base (dois *Batman*, dois *The Host*, dois *Out of the Blue*), e o merge cria 6 linhas com elenco trocado. Juntei pelo id do filme, com `validate='one_to_one'`.
-2. **Stemming antes das stop words.** Depois do stemming, *this* vira *thi*, *was* vira *wa*, e a lista de stop words não reconhece mais. Inverti a ordem.
-3. **Índice usado como posição.** Depois do `dropna`, o rótulo do índice deixa de ser a posição do filme na matriz de similaridade. Para 45% dos filmes a função devolvia as recomendações de outro filme: *The Godfather* recebia as de *Flashdance*. Os três últimos filmes da base davam erro.
+1. Junção pela coluna de título. Há títulos repetidos na base (dois *Batman*, dois *The Host*, dois *Out of the Blue*), e o merge cria 6 linhas com elenco trocado. Juntei pelo id do filme, com `validate='one_to_one'`.
+2. Stemming antes das stop words. Depois do stemming, *this* vira *thi*, *was* vira *wa*, e a lista de stop words não reconhece mais. Inverti a ordem.
+3. Índice usado como posição. Depois do `dropna`, o rótulo do índice deixa de ser a posição do filme na matriz de similaridade. Para 45% dos filmes a função devolvia as recomendações de outro filme: *The Godfather* recebia as de *Flashdance*. Os três últimos filmes da base davam erro.
 
 ![Deslocamento do índice](figuras/deslocamento-indice.png)
 
@@ -41,7 +41,7 @@ Sem histórico de usuários não há gabarito. Para ter um número, tirei os gê
 
 | arquivo | conteúdo |
 |---|---|
-| [recomendacao-de-filmes.ipynb](recomendacao-de-filmes.ipynb) | o projeto passo a passo, na ordem das aulas |
+| [recomendacao-de-filmes.ipynb](recomendacao-de-filmes.ipynb) | o projeto completo, seguindo a ordem das aulas |
 | [recomendador.py](recomendador.py) | leitura, preparo do texto, vetorização e recomendação; também roda no terminal |
 | [test_recomendador.py](test_recomendador.py) | testes (cosseno contra o sklearn, os três problemas acima, busca por título) |
 | `dados/` | *TMDB 5000 Movie Dataset*, compactado |
@@ -55,3 +55,5 @@ python recomendador.py "Batman" --ano 1989 -n 10
 python recomendador.py "Finding Nemo" --tfidf
 python -m pytest
 ```
+
+Projeto 1 do curso Matemática e Estatística Aplicada, da Data Science Academy.

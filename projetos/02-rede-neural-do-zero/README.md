@@ -1,6 +1,8 @@
 # Rede neural do zero com operações de matrizes
 
-Projeto 2 do curso. Um neurônio com ativação sigmoide escrito só com NumPy: inicialização dos pesos, passada para frente, log loss, gradientes pela regra da cadeia e gradiente descendente. Um neurônio com sigmoide é uma regressão logística, e usei isso para conferir a implementação: os pesos batem com os do `LogisticRegression` do scikit-learn com diferença máxima de 0,00003.
+Um neurônio escrito só com NumPy, treinado por gradiente descendente, chega aos mesmos pesos de uma biblioteca e serve para decidir crédito?
+
+O neurônio tem ativação sigmoide, e o código cobre inicialização dos pesos, passada para frente, log loss, gradientes pela regra da cadeia e gradiente descendente. Um neurônio com sigmoide é uma regressão logística, e usei isso para conferir a implementação: os pesos batem com os do `LogisticRegression` do scikit-learn com diferença máxima de 0,00003.
 
 O treino inteiro são três operações de matriz:
 
@@ -21,18 +23,18 @@ No curso o algoritmo é treinado com 8 pontos inventados de "transações suspei
 | custo com limiar 0,5 | 238, mais que recusar todo mundo (210) |
 | custo com limiar 1/6 | 165, cerca de 30% a menos |
 
-A base vem com uma matriz de custo do banco: aprovar um mau pagador custa 5, recusar um bom custa 1. O custo é a soma do produto elemento a elemento entre a matriz de confusão e a matriz de custo, e o limiar que minimiza o custo esperado sai dela mesma: recusar quando 5p > 1 - p, ou seja, p > 1/6.
+A base vem com uma matriz de custo do banco: aprovar um mau pagador custa 5, recusar um bom custa 1. O custo é a soma do produto elemento a elemento entre a matriz de confusão e a matriz de custo, e o limiar que minimiza o custo esperado sai dela mesma: recusar quando 5p > 1 - p, ou seja, p > 1/6. Na curva do teste, o menor custo aparece um pouco acima, perto de 0,25, mas escolher o limiar por ela seria ajustá-lo ao conjunto de teste, então fiquei com o valor da matriz de custo.
 
 ![Custo por limiar](figuras/custo-limiar.png)
 
 ## O que aprendi no caminho
 
-- **Os hiperparâmetros do curso param o treino cedo.** Com taxa 0,01 e 1.000 iterações a perda ainda está caindo e o modelo erra 1 dos 6 pontos de treino. Com 0,1 separa todos.
-- **Conferir o gradiente com a derivada numérica.** Diferença relativa de 4e-12 entre o gradiente analítico e o numérico.
-- **Padronizar não é detalhe.** Sem padronização, o valor do crédito (até 18 mil) domina o gradiente, a perda oscila sem descer e o modelo acaba aprovando todo mundo.
-- **Acurácia engana quando os erros têm custos diferentes.** O limiar de 1/6 derruba a acurácia de 79% para 57% e mesmo assim é a melhor decisão para o banco.
-- **`drop_first` no deploy é armadilha.** O `get_dummies(drop_first=True)` tira a primeira categoria presente no lote, não a do treino. Um teste com um pedido só pegou isso.
-- **Rótulos do material.** O array com os 8 rótulos no notebook original contradiz a divisão em treino e teste feita logo depois. Usei os rótulos da divisão.
+- Com os hiperparâmetros do curso (taxa 0,01 e 1.000 iterações), a perda ainda está caindo quando o treino para, e o modelo erra 1 dos 6 pontos de treino. Com taxa 0,1 ele separa todos.
+- Conferi o gradiente com a derivada numérica: diferença relativa de 4e-12 entre o analítico e o numérico.
+- Sem padronização, o valor do crédito (até 18 mil) domina o gradiente, a perda oscila sem descer e o modelo acaba aprovando todo mundo.
+- O limiar de 1/6 derruba a acurácia de 79% para 57% e mesmo assim é a melhor decisão para o banco, porque os dois erros têm custos diferentes.
+- O `get_dummies(drop_first=True)` no deploy tira a primeira categoria presente no lote, que pode ser diferente da tirada no treino. Um teste com um pedido só pegou isso.
+- O array com os 8 rótulos no notebook original contradiz a divisão em treino e teste feita logo depois. Usei os rótulos da divisão.
 
 ![Fronteira de decisão](figuras/fronteira-decisao.png)
 
@@ -40,7 +42,7 @@ A base vem com uma matriz de custo do banco: aprovar um mau pagador custa 5, rec
 
 | arquivo | conteúdo |
 |---|---|
-| [rede-neural-do-zero.ipynb](rede-neural-do-zero.ipynb) | o projeto passo a passo, na ordem das aulas |
+| [rede-neural-do-zero.ipynb](rede-neural-do-zero.ipynb) | todas as etapas, do exemplo de 8 pontos à base de crédito |
 | [neuronio.py](neuronio.py) | a classe: construtor, sigmoide, gradientes, treino, previsão, salvar e carregar |
 | [credito.py](credito.py) | preparo da base de crédito e previsão com o modelo salvo; roda no terminal |
 | [test_neuronio.py](test_neuronio.py) | testes (gradiente numérico, comparação com o sklearn, deploy) |
@@ -54,3 +56,5 @@ pip install -r ../../requirements.txt
 python credito.py exemplos/novos_pedidos.csv
 python -m pytest
 ```
+
+Projeto 2 do curso Matemática e Estatística Aplicada, da Data Science Academy.
