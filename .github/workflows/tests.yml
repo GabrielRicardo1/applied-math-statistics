@@ -1,6 +1,6 @@
 # Runs the tests of every project. torch comes from the CPU-only build,
 # which is much smaller than the default one and is enough for project 4.
-name: testes
+name: tests
 
 on:
   push:
