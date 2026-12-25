@@ -78,6 +78,8 @@ python -m pytest projects        # project tests
 jupyter lab
 ```
 
+To reproduce the notebooks with the same package versions they were run with, install with `pip install -r requirements.txt -c constraints.txt`; the CI keeps using the latest versions.
+
 The 67 tests run on GitHub Actions on every push.
 
 ## License

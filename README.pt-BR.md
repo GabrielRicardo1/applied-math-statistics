@@ -78,6 +78,8 @@ python -m pytest projects        # testes dos projetos
 jupyter lab
 ```
 
+Para reproduzir os notebooks com as mesmas versões dos pacotes com que rodaram, instale com `pip install -r requirements.txt -c constraints.txt`; o CI continua usando as versões mais recentes.
+
 Os 67 testes rodam no GitHub Actions a cada push.
 
 ## Licença
