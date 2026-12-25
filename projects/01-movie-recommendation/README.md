@@ -33,7 +33,7 @@ Without user history there is no ground truth. To get a number, I removed the ge
 ![Evaluation](figures/genre-evaluation.png)
 
 - Picking 5 movies at random, 50% already share some genre. That is the floor.
-- The index bug costs almost 7 points (62.8% against 69.7%).
+- The index bug costs almost 7 points: the course pipeline gets 62.8%, and 69.7% with the index fixed. My version, with counts, gets 69.4%, a tie.
 - Euclidean distance lands below random: with counts, it pairs movies with short text, not movies on the same subject.
 - TF-IDF gains 1.7 points, but in the examples the effect is mixed. It is available as an option (`--tfidf`).
 

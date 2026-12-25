@@ -33,7 +33,7 @@ Sem histórico de usuários não há gabarito. Para ter um número, tirei os gê
 ![Avaliação](figures/genre-evaluation.png)
 
 - Sorteando 5 filmes, 50% já dividem algum gênero. Esse é o piso.
-- O bug do índice custa quase 7 pontos (62,8% contra 69,7%).
+- O bug do índice custa quase 7 pontos: o pipeline do curso fica em 62,8%, e em 69,7% com o índice corrigido. A minha versão, com contagem, fica em 69,4%, um empate.
 - A distância euclidiana fica abaixo do sorteio: com contagens, ela aproxima filmes de texto curto, não de mesmo assunto.
 - TF-IDF ganha 1,7 ponto, mas nos exemplos o efeito é misto. Ficou como opção (`--tfidf`).
 
